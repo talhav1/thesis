@@ -50,3 +50,12 @@
 - **Surprise:** dependence does not widen R₉₅ overall; it reallocates spread between the two tails, so its effect is invisible in T and in symmetric summaries.
 - **Role for Step 5:** family = R's normal families (no reason to change); widths ×0.5 / ×1 / ×2 as planned.
 - **Run:** seed [20261213, 4] (spawned streams per row; bootstrap stream [.., 4, 999]); provenance in `tables/checks.csv`.
+
+## Step 5 — Representative prior set (RQ5)
+
+- **Question:** do the 3 × 3 grid cells plus P0, P-Sym and P-Dir span the range and give distinct quantile-term interpretations?
+- **Computed:** 9 priors × 20,000 draws; 90% intervals and medians of R₉₅, R₀₅, D (plus T, S) with bootstrap SE; one-sentence interpretation per prior. `tables/step5_prior_set.csv`, `figs/step5_intervals.png`. Checks 5.1–5.3 pass (5.3: Probit column reproduces the Step 4 width rows within MC).
+- **Result:** yes, with one redundancy. Examples — R: 95th pct 0.93–1.94 IQRs above the median, D −0.70 to +0.70; P-C-P: 1.05–1.49, D ±0.32; P-D-P: 0.78–4.38, D ±2.1; P-C-H: 1.19–2.11; P-C-L: 0.78–1.03 above / 1.33–1.94 below, D entirely negative (−1.09 to −0.38).
+- **Distinctions that matter:** P-Sym and P-D-P give nearly the same R₉₅ range (≈ 1.0–4.1 vs 0.78–4.4) but differ in D (±0.60 vs ±2.1): "tails may be long but symmetric" vs "anything goes". Both Left-skew priors commit to the sign of the asymmetry (D < 0 over the whole 90% interval, even at R's width).
+- **Surprises:** (1) P-Dir is P-R-L mirrored (S center +0.5 vs −0.5, same widths), so it adds only a direction, not a new shape; consider replacing it (e.g. a Heavy + right-skew prior) — supervisor question. (2) Width spreads the tail ratios upward much more than downward (P-D-P R₉₅: −0.43 / +3.2 around the median), because the ratios are bounded below but not above.
+- **Run:** seed [20261213, 5] (spawned streams per prior; bootstrap [.., 5, 999]); provenance in `tables/checks.csv`.
