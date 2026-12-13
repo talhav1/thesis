@@ -147,9 +147,11 @@ def main():
     import step4_sensitivity
     import step5_prior_set
     import step6_predictive
+    import step7_matrix
     rows = (step0_checks() + step1_ratios.step1_checks() + step2_catalog.step2_checks()
             + step3_coordinates.step3_checks() + step4_sensitivity.step4_checks()
-            + step5_prior_set.step5_checks() + step6_predictive.step6_checks())
+            + step5_prior_set.step5_checks() + step6_predictive.step6_checks()
+            + step7_matrix.step7_checks())
     for r in rows:
         r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {r['step']}]")
     out = HERE / "tables" / "checks.csv"

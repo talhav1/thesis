@@ -69,3 +69,14 @@
 - **Where the extremes are:** skewed priors put them on one side (P-R-L: 2.17% lower vs 0.03% upper; P-Dir mirror). P-Sym's extremes are mostly *both* tails at once (6.7% of 9.6%), P-D-P's mostly one tail (9.6% of 13.5%) — the Step 5 distinction ("long but symmetric" vs "anything goes"), now visible in the curves.
 - **Surprise:** none beyond the above; no prior looks implausible enough to remove, but under P-D-P 5.7% of draws put more than 5% of their mass beyond ±6 IQRs from the median (14.3% put more than 1%; worst draw 28%) — a candidate to narrow if David finds that unrealistic.
 - **Run:** seed [20261213, 6] (spawned streams per prior); provenance in `tables/checks.csv`.
+
+## Step 7 — Standard distributions under each prior (RQ7)
+
+- **Question:** where does each catalog curve fall under each prior: central 50%, central 90%, or outside?
+- **Computed:** 9 priors × 8 curves; prior percentiles of each curve's R₉₅ and R₀₅ (20,000 draws, binomial SE); exact marginal percentiles of T, S and HPD level (supplement). `tables/step7_matrix.csv`, `figs/step7_heatmaps.png`, `data/step7.json`. Checks 7.1–7.3 pass.
+- **Result:** hypothesis holds. Non-normal curves (7) outside the central 90%: concentrated P-C-P 4, P-C-H 5, P-C-L 6; reference R 3, P-R-H 3, P-R-L 6, P-Dir 4, P-Sym 3; diffuse P-D-P 0 (4 central 50%, 3 central 90%) — at the price of a 13.5% extreme share (Step 6).
+- **Skew decides membership at reference width:** R and P-R-H exclude exactly the three skewed curves (cloglog, lognormal, SAS-heavy-skew) and contain the four symmetric/mild ones. P-Sym splits the catalog cleanly by symmetry (all 4 symmetric non-normal curves central 50%, all 3 skewed outside). The skewed priors contain their own side only: P-C-L/P-R-L hold cloglog at 50% and exclude nearly everything else (P-C-L excludes probit itself); P-Dir holds lognormal and SAS-heavy-skew at 90%.
+- **Matched / mismatched pairs for the follow-up estimation study** (examples): matched — P-C-H × SAS-heavy (50%), P-C-L × cloglog (50%); overconfident and wrong — P-C-P × lognormal, P-C-L × logistic; diffuse — P-D-P × any.
+- **Borderline (class could flip within ±2 MC SE):** R × cloglog (R₉₅ pct 0.049 ± 0.0015, at the 0.05 edge) and R × Beta(5,8) (R₀₅ pct 0.244, at the 0.25 edge).
+- **Check note:** 7.1's max z = 3.69 (threshold 3.9, set before the run) comes from one cell tested twice (T = 3 for both SAS-heavy curves) under P-Sym, whose T draws have KS p = 0.002. Diagnostic only, not used in results: 200 fresh P-Sym samples give uniform KS p-values (0.5% below 0.01), so this is a chance fluctuation of the planned seed, not a sampler error. The planned seed was kept.
+- **Run:** seed [20261213, 7] (spawned streams per prior); provenance in `tables/checks.csv`.
