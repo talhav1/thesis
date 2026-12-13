@@ -144,8 +144,9 @@ def main():
     import step1_ratios
     import step2_catalog
     import step3_coordinates
+    import step4_sensitivity
     rows = (step0_checks() + step1_ratios.step1_checks() + step2_catalog.step2_checks()
-            + step3_coordinates.step3_checks())
+            + step3_coordinates.step3_checks() + step4_sensitivity.step4_checks())
     for r in rows:
         r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {r['step']}]")
     out = HERE / "tables" / "checks.csv"

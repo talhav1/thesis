@@ -38,3 +38,15 @@
 - **Process note:** the first run failed check 3.4 (max z = 4.7, from dCor). Cause: an SE estimated from 10 subsamples is noisy (|z| > 3 in 6.7% of pure-null simulations). Fixed by using 50 subsamples (z now 2.6); the threshold was not changed.
 - **Role:** supports (T, S) — equivalently (log δ, ε/δ) — as the coordinate system for Steps 4–7.
 - **Run:** seed [20261213, 3] (spawned streams per cell); provenance in `tables/checks.csv`.
+
+## Step 4 — Family, width and dependence (RQ4)
+
+- **Question:** at a fixed probit center, how much do the implied tail ratios depend on the prior's family, width and dependence?
+- **Computed:** 7 rows (width ×0.5/×1/×2; T family log δ ~ N(0, 0.375²); S family scaled Beta(6.92, 6.92); copula ρ = ±0.5), 20,000 draws each; q05/q50/q95/q99 of T, R₉₅, R₀₅, R₉₉ with bootstrap SE. `tables/step4_comparison.csv`, `figs/step4_densities.png`, `data/step4.json`. Checks 4.1–4.4 pass.
+- **Result — width dominates:** R₉₉ 95th pct = 2.31 / 3.44 / 10.65 for width ×0.5 / ×1 / ×2 (R₉₅: 1.49 / 1.95 / 4.14). Doubling the widths multiplies the far-tail upper quantile by ~3; halving cuts it by a third.
+- **Family — no detectable difference** at 20,000 draws: every family-vs-R gap in the 95th/99th pct of T, R₉₅, R₉₉ is within 2.1 SE (largest: T-fam R₉₉ 99th pct +0.30, z = 2.1). Exact T quantiles confirm: the two T families agree to 0.06 through the 99th pct and separate only beyond it (99.99th: 10.3 vs 12.8). The hypothesis "families differ in the far tail" holds only past the 99.9th percentile.
+- **Dependence — moderate and directional:** ρ = +0.5 lengthens the upper tail and shortens the lower (R₉₅ 95th pct 1.95 → 2.24, R₀₅ → 1.67, z ≥ 13); ρ = −0.5 is the mirror image. T and the medians are unchanged. Illustrative magnitude only (Step 2: conflicting directions).
+- **Ordering of effects on the tails:** width ≫ dependence ≫ family.
+- **Surprise:** dependence does not widen R₉₅ overall; it reallocates spread between the two tails, so its effect is invisible in T and in symmetric summaries.
+- **Role for Step 5:** family = R's normal families (no reason to change); widths ×0.5 / ×1 / ×2 as planned.
+- **Run:** seed [20261213, 4] (spawned streams per row; bootstrap stream [.., 4, 999]); provenance in `tables/checks.csv`.
