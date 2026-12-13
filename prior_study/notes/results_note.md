@@ -59,3 +59,13 @@
 - **Distinctions that matter:** P-Sym and P-D-P give nearly the same R₉₅ range (≈ 1.0–4.1 vs 0.78–4.4) but differ in D (±0.60 vs ±2.1): "tails may be long but symmetric" vs "anything goes". Both Left-skew priors commit to the sign of the asymmetry (D < 0 over the whole 90% interval, even at R's width).
 - **Surprises:** (1) P-Dir is P-R-L mirrored (S center +0.5 vs −0.5, same widths), so it adds only a direction, not a new shape; consider replacing it (e.g. a Heavy + right-skew prior) — supervisor question. (2) Width spreads the tail ratios upward much more than downward (P-D-P R₉₅: −0.43 / +3.2 around the median), because the ratios are bounded below but not above.
 - **Run:** seed [20261213, 5] (spawned streams per prior; bootstrap [.., 5, 999]); provenance in `tables/checks.csv`.
+
+## Step 6 — Prior predictive distributions (RQ6)
+
+- **Question:** what curves does each prior generate, and how often are they extreme (R₉₅ > 3 or R₀₅ > 3)?
+- **Computed:** 9 priors × 20,000 draws; 50 standardized CDFs per prior (`figs/step6_cdf_draws.png`); T, H, R₉₅, R₀₅, D quantiles and extreme shares with binomial SE (`tables/step6_ratio_distributions.csv`); `data/step6.json`. Checks 6.1–6.3 pass.
+- **Result:** hypothesis holds. Extreme share: concentrated P-C-P 0 / 20,000, P-C-L 0, P-C-H 0.19%; R 0.91%; P-R-L 2.2%, P-Dir 2.3%; P-R-H 9.6%, P-Sym 9.6%; diffuse P-D-P 13.5% (11 of the 50 curves shown). With 0 events, the 95% upper bound is 0.015% (3/n).
+- **Center matters as much as width:** P-R-H (reference width, Heavy center) is as extreme as P-Sym (T sd ×2) and 10× R.
+- **Where the extremes are:** skewed priors put them on one side (P-R-L: 2.17% lower vs 0.03% upper; P-Dir mirror). P-Sym's extremes are mostly *both* tails at once (6.7% of 9.6%), P-D-P's mostly one tail (9.6% of 13.5%) — the Step 5 distinction ("long but symmetric" vs "anything goes"), now visible in the curves.
+- **Surprise:** none beyond the above; no prior looks implausible enough to remove, but under P-D-P 5.7% of draws put more than 5% of their mass beyond ±6 IQRs from the median (14.3% put more than 1%; worst draw 28%) — a candidate to narrow if David finds that unrealistic.
+- **Run:** seed [20261213, 6] (spawned streams per prior); provenance in `tables/checks.csv`.
