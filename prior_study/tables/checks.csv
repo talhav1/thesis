@@ -1,0 +1,10 @@
+step,check,metric,value,threshold,passed,note,commit,seed
+0,0.1 probit,max |closed form - exact probit value|,0.000e+00,< 1e-12,PASS,"T, S, H, D, R95, R05 at (eps, delta) = (0, 1)",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.1 probit,max |closed form - plan's 3-decimal value|,4.149e-04,< 5e-4,PASS,"T=2.4124, R95=R05=1.2193",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.2 closed forms,"max relative error, IQR W U L",9.479e-15,< 1e-8,PASS,"1000 random (mu,sigma,eps,delta); numerical = root of SAS CDF",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.2 closed forms,"max abs error, T H S R95 R05 R99 R01 D",6.040e-14,< 1e-8,PASS,"ranges {'mu': (-10, 10), 'sigma': (0.1, 10), 'delta': (0.3, 3.0), 'u': (-2.0, 2.0)}",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.3 inversion round trip,"max error (mu, sigma relative to sigma)",1.753e-12,< 1e-10,PASS,"mu=5.0e-13, sigma=2.0e-13, eps=1.8e-12, delta=4.8e-13",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.4 location-scale invariance,"max |ratio(mu,sigma) - ratio(0,1)|",3.975e-14,< 1e-12,PASS,ratios computed from quantiles by definition,91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.5 prior R,analytic |P - target| (both targets),0.000e+00,< 1e-12,PASS,"a=-0.8857, b=0.8056, c=0.2803",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.5 prior R,MC P(T<4) (target 0.975),0.9732,|z| < 3,PASS,"MC SE=0.0011, z=-1.59, n=20000",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
+0,0.5 prior R,MC P(|S|<0.5) (target 0.95),0.9480,|z| < 3,PASS,"MC SE=0.0015, z=-1.27, n=20000",91a390d-dirty code:c6765bc47287,"[20261213, 0]"
