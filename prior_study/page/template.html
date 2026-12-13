@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAS shape priors</title>
+<meta name="claude:search" content="An interactive companion to a statistics study of priors on the shape of the sinh–arcsinh distribution. Tabs walk through definitions and seven research questions with sliders, heat maps, curve draws and density plots of quantile ratios such as tail spread and skew. It looks like a precision instrument panel: aluminium grey, black text, an orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6168,#9a9ea6);--line:light-dark(#c9cbcf,#34363b);--acc:#ff4f00;--ok:light-dark(#0a7d2a,#3ccf6a);--bad:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:500;line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:auto;padding:28px 16px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+header h1{font-size:clamp(28px,4.4vw,46px);font-weight:700;letter-spacing:-.01em}
+header p{margin:8px 0 0;color:var(--mute);max-width:68ch}
+#checks{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:8px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+#checks.ok{border-color:var(--ok);color:var(--ok)}#checks.bad{border-color:var(--bad);color:var(--bad)}
+#checklist{max-width:1240px;margin:0 auto;padding:0 16px;font-size:14px;color:var(--mute)}
+#checklist[hidden]{display:none}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav div{max-width:1240px;margin:auto;padding:0 16px;display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;padding:12px 12px 10px;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent;font-weight:500}
+nav a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
+</style>
+<header>
+  <div>
+    <h1>Width decides the tails; skew decides which curves fit</h1>
+    <p>Priors on the shape of the sinh–arcsinh family, read through the quantile ratios they imply. Each tab opens on its finding; controls change the view, Reset returns to it.</p>
+  </div>
+  <button id="checks" type="button" aria-expanded="false">checks …</button>
+</header>
+<div id="checklist" hidden></div>
+<nav><div id="tabs"></div></nav>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px 48px}
+section[hidden]{display:none}
+section h2{font-size:clamp(22px,3vw,32px);max-width:30ch}
+.res{color:var(--mute);margin:8px 0 14px;max-width:80ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 14px}
+.ctl label{display:flex;gap:8px;align-items:center;font-size:15px}
+.ctl select,.ctl button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font-size:16px}
+.ctl button.on{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.ctl .sp{flex:1}
+input[type=range]{accent-color:var(--acc);width:min(260px,60vw);min-height:44px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--panel);border-radius:10px;padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+.side{background:var(--panel);border-radius:10px;padding:14px;font-size:15px}
+.side h3{margin:0 0 8px;font-size:16px;font-weight:500}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:500;color:var(--mute)}
+tr.sel td{color:var(--acc);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 8px;border-radius:6px;max-width:260px;z-index:9;display:none}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:10;padding:16px}
+#modal div{background:var(--panel);padding:14px;border-radius:10px;max-width:96vw;max-height:94vh;overflow:auto}
+#modal img{max-width:100%;display:block;margin-top:8px;background:#fff}
+</style>
+<main id="main"></main>
+<div id="tip"></div>
+<div id="modal" role="dialog" aria-modal="true"><div><button type="button" id="mclose">Close</button> <span>Right-click or long-press the image to save it.</span><img id="mimg" alt="Exported view"></div></div>
+
+<script>/*__DATA__*/</script>
+<script>
+{
+/* ---------------- math (closed forms, Sec. 3 of the plan) ---------------- */
+const qnorm=p=>{ // Acklam's inverse normal, relative error < 1.2e-9
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+  b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+  c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+  d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],pl=.02425;
+  let q,r;
+  if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  q=p-.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)};
+const Z=qnorm(.75),B=Math.asinh(Z),A95=Math.asinh(qnorm(.95)),A99=Math.asinh(qnorm(.99)),T0=2*Math.cosh(B);
+const dOfT=T=>B/Math.acosh(T/2),hOfT=T=>Math.sqrt(1-4/(T*T));
+const ratios=(d,u)=>{const x=B/d,den=2*Math.cosh(u)*Math.sinh(x),su=Math.sinh(u);
+  const R95=(Math.sinh(u+A95/d)-su)/den,R05=(su-Math.sinh(u-A95/d))/den,R99=(Math.sinh(u+A99/d)-su)/den,R01=(su-Math.sinh(u-A99/d))/den;
+  return{T:2*Math.cosh(x),H:Math.tanh(u)*Math.tanh(x),S:Math.tanh(u),R95,R05,R99,R01,D:R95-R05}};
+const diffs=(d,u)=>{const x=B/d,su=Math.sinh(u);return{IQR:2*Math.cosh(u)*Math.sinh(x),W:2*Math.cosh(u)*Math.sinh(2*x),U:Math.sinh(u+2*x)-su,L:su-Math.sinh(u-2*x)}};
+const anchors=(d,u)=>[-2,-1,0,1,2].map(j=>Math.sinh(u+j*B/d));
+const stdQ=(p,d,u)=>(Math.sinh(Math.asinh(qnorm(p))/d+u)-Math.sinh(u))/(2*Math.cosh(u)*Math.sinh(B/d));
+const stdDens=(xs,d,u)=>{const IQR=2*Math.cosh(u)*Math.sinh(B/d),m=Math.sinh(u),e=d*u;
+  return xs.map(z=>{const x=m+z*IQR,w=d*Math.asinh(x)-e,s=Math.sinh(w);return IQR*d*Math.cosh(w)*Math.exp(-s*s/2)/Math.sqrt(2*Math.PI)/Math.sqrt(1+x*x)})};
+const rng=seed=>{let s=seed>>>0;const u=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  return()=>{let a=0;while(a===0)a=u();return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*u())}};
+const RC=DATA.reference.constants;
+const rRegion=(prob,pr={mT:RC.R_A,sT:RC.R_B,mS:0,sS:RC.R_C})=>{const r=Math.sqrt(-2*Math.log(1-prob));
+  return Array.from({length:181},(_,i)=>{const t=i/180*2*Math.PI,lt=pr.mT+pr.sT*r*Math.cos(t),as=pr.mS+pr.sS*r*Math.sin(t);return{T:2+Math.exp(lt),S:Math.tanh(as),lt,as}})};
+
+/* ---------------- theme + colors ---------------- */
+const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+let C={};
+const setC=()=>{const D=dark();C={bg:D?'#1c1d20':'#f6f6f7',ink:D?'#ececee':'#111214',mute:D?'#9a9ea6':'#5d6168',grid:D?'#2c2e33':'#e2e3e6',acc:'#ff4f00',R:'#7f7f7f',
+  blue:D?'#5aa2ff':'#257de0',orange:'#f47230',aqua:D?'#25d0a8':'#00a888',violet:D?'#9887ef':'#6a4ce2'}};
+setC();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(v,k=3)=>Number.isFinite(v)?(+v).toFixed(k).replace('-','−'):'—';
+const lerp=(c1,c2,t)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=p(c1),b=p(c2);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const seq=t=>{t=Math.max(0,Math.min(1,t));return t<.5?lerp(dark()?'#1e2a3a':'#eef4fb','#6aa6e6',t*2):lerp('#6aa6e6','#0b3d91',(t-.5)*2)};
+const div=t=>{t=Math.max(-1,Math.min(1,t));const mid=dark()?'#3a3b3f':'#efefef';return t<0?lerp(mid,'#1f5fbf',-t):lerp(mid,'#c8102e',t)};
+
+/* ---------------- tiny chart kit ---------------- */
+const nice=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(m=>m*p>=s)*p,t=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)t.push(+v.toFixed(10));return t};
+function Panel(x,y,w,h,o){ // o: x0,x1,y0,y1,logx,xl,yl,xt,yt
+  const L=o.logx?Math.log:v=>v,X=v=>x+(L(v)-L(o.x0))/(L(o.x1)-L(o.x0))*w,Y=v=>y+h-(v-o.y0)/(o.y1-o.y0)*h;
+  const xt=o.xt||(o.logx?[.5,1,2,5,10,20].filter(v=>v>=o.x0&&v<=o.x1):nice(o.x0,o.x1)),yt=o.yt||nice(o.y0,o.y1,4);
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${C.grid}"/>`;
+  for(const t of xt)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${y}" y2="${y+h}" stroke="${C.grid}"/><text x="${X(t)}" y="${y+h+16}" text-anchor="middle" font-size="12" fill="${C.mute}">${f(t,t%1?(Math.abs(t)<1?2:1):0)}</text>`;
+  for(const t of yt)s+=`<line x1="${x}" x2="${x+w}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.grid}"/><text x="${x-6}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="${C.mute}">${f(t,t%1?(Math.abs(t)<.1?2:(Math.abs(t*10)%1?2:1)):0)}</text>`;
+  if(o.xl)s+=`<text x="${x+w/2}" y="${y+h+34}" text-anchor="middle" font-size="13" fill="${C.ink}">${esc(o.xl)}</text>`;
+  if(o.yl)s+=`<text transform="translate(${x-40},${y+h/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="${C.ink}">${esc(o.yl)}</text>`;
+  if(o.title)s+=`<text x="${x}" y="${y-6}" font-size="13" font-weight="500" fill="${C.ink}">${esc(o.title)}</text>`;
+  const line=(pts,st)=>{let d='',up=false;for(const [a,b] of pts){if(!Number.isFinite(a)||!Number.isFinite(b)||b<o.y0-(o.y1-o.y0)||b>o.y1+(o.y1-o.y0)){up=false;continue}d+=(up?'L':'M')+X(Math.min(Math.max(a,o.x0),o.x1)).toFixed(1)+','+Y(Math.min(Math.max(b,o.y0),o.y1)).toFixed(1);up=true}return`<path d="${d}" fill="none" ${st}/>`};
+  return{X,Y,s,line,clip:`<clipPath id="c${x}_${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`,cid:`c${x}_${y}`}
+}
+const svgOpen=(w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Geist,system-ui,sans-serif"><rect width="${w}" height="${h}" fill="${C.bg}"/>`;
+const W=el=>Math.max(320,Math.min(900,el.clientWidth||700));
+
+/* ---------------- tooltip + export ---------------- */
+const tip=document.getElementById('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+  tip.textContent=t.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'});
+let downloads=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+async function exportTab(sec,name){
+  const svgs=[...sec.querySelectorAll('.fig svg')];if(!svgs.length)return;
+  const imgs=await Promise.all(svgs.map(s=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s))})));
+  const sc=2,w=Math.max(...imgs.map(i=>i.width)),h=imgs.reduce((a,i)=>a+i.height,0),cv=document.createElement('canvas');
+  cv.width=w*sc;cv.height=h*sc;const g=cv.getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,cv.width,cv.height);let y=0;
+  for(const i of imgs){g.drawImage(i,0,y*sc,i.width*sc,i.height*sc);y+=i.height}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(downloads){try{await downloads.save({filename:`prior_study_${name}.png`,data:blob});return}catch(e){}}
+  document.getElementById('mimg').src=cv.toDataURL('image/png');document.getElementById('modal').style.display='grid';
+}
+document.getElementById('mclose').onclick=()=>{document.getElementById('modal').style.display='none'};
+
+/* ---------------- shared data ---------------- */
+const CAT=DATA.step2.catalog,CURVES=DATA.step2.curves,COL=Object.fromEntries(CURVES.map(c=>[c.name,c.color]));
+const PRI=DATA.priors,PIDS=Object.keys(PRI),PGRID=DATA.step2.p_grid;
+const probitX=PGRID.map(p=>stdQ(p,1,0));
+
+/* ---------------- tabs ---------------- */
+const TABS=[];
+const tab=(id,label,title,result,init,draw,controls)=>TABS.push({id,label,title,result,init,draw,controls,st:{...init}});
+
+/* Definitions */
+tab('definitions','Definitions','Two numbers fix the shape: T sets tail spread, S the direction of skew',
+ 'Move T and S. The curve is shown standardized (median 0, IQR 1); the five anchors q₁…q₅ and the differences IQR, W, U, L are marked, and every ratio is recomputed from the closed forms.',
+ {T:+T0.toFixed(3),S:0},
+ (st,fig,side)=>{
+  const w=W(fig),h=Math.round(w*.55),d=dOfT(st.T),u=Math.atanh(st.S),xs=Array.from({length:401},(_,i)=>-4+i*8/400);
+  const y=stdDens(xs,d,u),y0=stdDens(xs,1,0),ym=Math.max(...y,...y0)*1.05;
+  const P=Panel(48,70,w-64,h-114,{x0:-4,x1:4,y0:0,y1:ym,xl:'standardized x (median 0, IQR 1)',yl:'density'});
+  const a=anchors(d,u),IQ=diffs(d,u).IQR,za=a.map(v=>(v-a[2])/IQ);
+  let s=svgOpen(w,h)+P.s+P.line(xs.map((x,i)=>[x,y0[i]]),`stroke="${C.R}" stroke-width="1.5" stroke-dasharray="5 4"`)+P.line(xs.map((x,i)=>[x,y[i]]),`stroke="${C.acc}" stroke-width="3"`);
+  za.forEach((z,i)=>{if(z>-4&&z<4)s+=`<line x1="${P.X(z)}" x2="${P.X(z)}" y1="${P.Y(0)}" y2="${P.Y(ym)}" stroke="${C.ink}" stroke-width="1"/><text x="${P.X(z)}" y="${P.Y(ym)+14}" text-anchor="middle" font-size="12" fill="${C.ink}">q${i+1}</text>`});
+  const br=(i,j,row,lab)=>{const x1=P.X(Math.max(-4,za[i])),x2=P.X(Math.min(4,za[j])),yy=10+row*18;return`<line x1="${x1}" x2="${x2}" y1="${yy+6}" y2="${yy+6}" stroke="${C.ink}" stroke-width="1.5"/><line x1="${x1}" x2="${x1}" y1="${yy+2}" y2="${yy+10}" stroke="${C.ink}"/><line x1="${x2}" x2="${x2}" y1="${yy+2}" y2="${yy+10}" stroke="${C.ink}"/><text x="${(x1+x2)/2}" y="${yy+2}" text-anchor="middle" font-size="12" fill="${C.ink}">${lab}</text>`};
+  s+=br(0,4,0,'W')+br(1,3,1,'IQR')+br(0,2,2,'L')+br(2,4,2,'U');
+  s+=`<text x="${w-16}" y="${P.Y(ym)+30}" text-anchor="end" font-size="12" fill="${C.R}">dashed: probit</text></svg>`;
+  fig.innerHTML=s;
+  const r=ratios(d,u),df=diffs(d,u),rows=[['T = W/IQR',r.T],['H = (U−L)/W',r.H],['S = H/h(T)',r.S],['R₉₅',r.R95],['R₀₅',r.R05],['R₉₉',r.R99],['R₀₁',r.R01],['D = R₉₅ − R₀₅',r.D],['IQR (σ = 1)',df.IQR],['W (σ = 1)',df.W],['U (σ = 1)',df.U],['L (σ = 1)',df.L],['δ',d],['u = ε/δ',u],['ε',d*u]];
+  side.innerHTML=`<h3>Quantities at T = ${f(st.T,2)}, S = ${f(st.S,2)}</h3><table>${rows.map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join('')}</table><p class="note">Probit: T = ${f(T0)}, R₉₅ = R₀₅ = ${f(ratios(1,0).R95)}.</p>`},
+ st=>`<label>T <input type="range" id="dT" min="2.02" max="6" step="0.01" value="${st.T}"> <output>${f(st.T,2)}</output></label><label>S <input type="range" id="dS" min="-0.95" max="0.95" step="0.01" value="${st.S}"> <output>${f(st.S,2)}</output></label>`);
+
+/* RQ1 */
+const Q1={R95:['R₉₅',.6,3,'seq'],R05:['R₀₅',.6,3,'seq'],R99:['R₉₉',1,6,'seq'],M:['(R₉₅ + R₀₅)/2',.6,3,'seq'],D:['D = R₉₅ − R₀₅',-1.6,1.6,'div'],H:['H',-.8,.8,'div']};
+tab('rq1','RQ1 Ratios','T alone sets the mean tail ratio; S sets the sign of the asymmetry, T its size',
+ '(R₉₅ + R₀₅)/2 = sinh(A₉₅/δ) / (2 sinh(B/δ)) for every S; D = S·(cosh(A₉₅/δ) − 1)/sinh(B/δ); H = S·h(T). At probit ∂R₉₅/∂T = 0.515 and ∂R₉₅/∂S = 0.686. Choose “(R₉₅ + R₀₅)/2” to see vertical bands. Click a cell to open it in Definitions.',
+ {q:'R95'},
+ (st,fig,side)=>{
+  const w=W(fig),h=Math.round(w*.62),[lab,lo,hi,kind]=Q1[st.q],nT=72,nS=60,P=Panel(52,22,w-130,h-70,{x0:2.02,x1:5,y0:-.9,y1:.9,xl:'T (tail spread)',yl:'S (normalized skew)'});
+  let s=svgOpen(w,h),cw=(P.X(5)-P.X(2.02))/nT,ch=(P.Y(-.9)-P.Y(.9))/nS;
+  for(let i=0;i<nT;i++)for(let j=0;j<nS;j++){const T=2.02+(i+.5)*(2.98/nT),S=-.9+(j+.5)*(1.8/nS),r=ratios(dOfT(T),Math.atanh(S)),v=st.q==='M'?(r.R95+r.R05)/2:r[st.q];
+    s+=`<rect x="${(P.X(2.02)+i*cw).toFixed(1)}" y="${(P.Y(.9)+(nS-1-j)*ch).toFixed(1)}" width="${(cw+.6).toFixed(1)}" height="${(ch+.6).toFixed(1)}" fill="${kind==='seq'?seq((v-lo)/(hi-lo)):div(v/hi)}" data-tip="T ${f(T,2)}, S ${f(S,2)}: ${lab} = ${f(v)}" data-ts="${T},${S}"/>`}
+  s+=P.s;
+  for(const [pr,da] of [[.5,'6 4'],[.9,'2 3']])s+=P.line(rRegion(pr).map(p=>[p.T,p.S]),`stroke="${C.R}" stroke-width="2" stroke-dasharray="${da}"`);
+  s+=`<path d="M${P.X(T0)-6},${P.Y(0)-6}l12,12m0,-12l-12,12" stroke="${C.ink}" stroke-width="3"/>`;
+  const lx=w-62,ly=22,lh=h-70;for(let k=0;k<40;k++){const t=1-k/39,v=lo+t*(hi-lo);s+=`<rect x="${lx}" y="${ly+k*lh/40}" width="16" height="${lh/40+.5}" fill="${kind==='seq'?seq(t):div(v/hi)}"/>`}
+  for(const v of nice(lo,hi,4))s+=`<text x="${lx+22}" y="${ly+(1-(v-lo)/(hi-lo))*lh+4}" font-size="12" fill="${C.mute}">${f(v,1)}</text>`;
+  fig.innerHTML=s+`<text x="52" y="14" font-size="13" fill="${C.ink}">${esc(lab)} over (T, S) — gray: R's 50% / 90% regions; × probit</text></svg>`;
+  side.innerHTML=`<h3>Sensitivities at probit</h3><table><tr><th></th><th>∂/∂T</th><th>∂/∂S</th></tr><tr><td>R₉₅</td><td>0.515</td><td>0.686</td></tr><tr><td>R₀₅</td><td>0.515</td><td>−0.686</td></tr></table><h3 style="margin-top:14px">Which parameter changes what</h3><table><tr><th></th><th>median</th><th>T</th><th>S</th><th>R's, D</th></tr><tr><td>T (u fixed)</td><td>no</td><td>yes</td><td>no</td><td>yes</td></tr><tr><td>S (δ fixed)</td><td>yes</td><td>no</td><td>yes</td><td>yes</td></tr><tr><td>δ (ε fixed)</td><td>yes*</td><td>yes</td><td>yes*</td><td>yes</td></tr></table><p class="note">* except at S = 0. From tables/step1_*.csv.</p>`;
+  fig.querySelector('svg').onclick=e=>{const ts=e.target.getAttribute('data-ts');if(!ts)return;const [T,S]=ts.split(',').map(Number);const t0=TABS[0];t0.st={T:+T.toFixed(2),S:+S.toFixed(2)};location.hash='#definitions'}},
+ st=>`<label>Quantity <select id="q1">${Object.entries(Q1).map(([k,v])=>`<option value="${k}"${k===st.q?' selected':''}>${v[0]}</option>`).join('')}</select></label>`);
+
+/* RQ2 */
+tab('rq2','RQ2 Catalog','Standard curves sit near T₀; skewed ones leave R’s 90% region',
+ 'Anchor-matched SAS reproduces every catalog curve at q₀.₉₅ (gap ≤ 0.004 IQR, near-automatic since p₂ = 0.948) but under-states q₀.₉₉ for heavy and right-skewed families (lognormal −0.31 IQR; up to −1.21 on its path). Lognormal and Weibull paths slope in opposite directions.',
+ {sp:'TH'},
+ (st,fig,side)=>{
+  const w=W(fig),h=Math.round(w*.62),TH=st.sp==='TH';
+  const P=TH?Panel(52,16,w-70,h-62,{x0:2,x1:4.5,y0:-1,y1:1,xl:'T = W / IQR',yl:'H = (U − L) / W'}):Panel(52,16,w-70,h-62,{x0:-2.7,x1:1,y0:-.8,y1:1.3,xl:'log(T − 2)',yl:'atanh S'});
+  let s=svgOpen(w,h)+P.s;
+  if(TH){const Ts=Array.from({length:200},(_,i)=>2.0005+i*2.5/199);s+=P.line(Ts.map(T=>[T,hOfT(T)]),`stroke="${C.ink}" stroke-width="1.5"`)+P.line(Ts.map(T=>[T,-hOfT(T)]),`stroke="${C.ink}" stroke-width="1.5"`)}
+  for(const [pr,da] of [[.5,'6 4'],[.9,'2 3']])s+=P.line(rRegion(pr).map(p=>TH?[p.T,p.S*hOfT(p.T)]:[p.lt,p.as]),`stroke="${C.R}" stroke-width="2" stroke-dasharray="${da}"`);
+  const PC={lognormal:'#d62728',weibull:C.violet,student_t:'#f2a600'};
+  for(const pa of DATA.step2.paths){const pts=pa.T.map((T,i)=>TH?[T,pa.H[i]]:[Math.log(T-2),Math.atanh(pa.S[i])]);s+=P.line(pts,`stroke="${PC[pa.family]}" stroke-width="3" opacity=".75"`);
+    const e=pts[pts.length-1];s+=`<circle cx="${P.X(e[0])}" cy="${P.Y(e[1])}" r="4" fill="${PC[pa.family]}"/>`}
+  DATA.step2.paths.forEach((pa,k)=>{s+=`<text x="${P.X(TH?2.05:-2.6)}" y="${30+k*16}" font-size="12" fill="${PC[pa.family]}">${pa.family.replace('_',' ')} path, ${pa.param} ${pa.value[0]} → ${pa.value[pa.value.length-1]} (dot = end)</text>`});
+  const OFF={'Probit':[0,22,'middle'],'SAS-light':[0,-13,'middle'],'Beta(5,8)':[8,-12,'start']};
+  for(const c of CAT){const x=TH?c.T:Math.log(c.T-2),y=TH?c.H:Math.atanh(c.S);s+=`<circle cx="${P.X(x)}" cy="${P.Y(y)}" r="8" fill="${COL[c.curve]}" stroke="${C.ink}" data-tip="${esc(c.curve)}: T ${f(c.T)}, S ${f(c.S)}, R95 ${f(c.R95)}, R05 ${f(c.R05)}"/><text x="${P.X(x)+(OFF[c.curve]||[11])[0]}" y="${P.Y(y)+(OFF[c.curve]||[0,4])[1]}" text-anchor="${(OFF[c.curve]||[0,0,'start'])[2]}" font-size="12" fill="${C.ink}">${esc(c.curve)}</text>`}
+  fig.innerHTML=s+'</svg>';
+  side.innerHTML=`<h3>Catalog (anchor-matched SAS)</h3><table><tr><th>Curve</th><th>T</th><th>S</th><th>gap q.95</th><th>gap q.99</th></tr>${CAT.map(c=>`<tr><td><span style="color:${COL[c.curve]}">●</span> ${esc(c.curve)}</td><td>${f(c.T,2)}</td><td>${f(c.S,2)}</td><td>${f(c.gap95)}</td><td>${f(c.gap99,2)}</td></tr>`).join('')}</table><p class="note">Gaps in IQR units. Gray: R's 50% (dashed) and 90% (dotted) regions. From tables/step2_catalog.csv.</p>`},
+ st=>`<button type="button" id="spTH" class="${st.sp==='TH'?'on':''}">(T, H)</button><button type="button" id="spR" class="${st.sp==='R'?'on':''}">R's coordinates</button>`);
+
+/* RQ3 */
+const CO=['(log δ, ε)','(log δ, ε/δ)','(T, H)'],CC=()=>[C.blue,C.orange,C.aqua];
+const MS={spearman_TabsS:'Spearman ρ(T, |S|)',dcor2u:'dCor²(T, S), bias-corrected',spearman_TS:'Spearman ρ(T, S)'};
+tab('rq3','RQ3 Coordinates','Only (T, S) keeps an independent prior independent',
+ 'Independence in (log δ, ε) induces T–|S| dependence that grows with width (ρ 0.10 → 0.70); in (log δ, ε/δ) ≡ (T, S) none; in (T, H) a weak negative one. ρ(T, S) ≈ 0 everywhere because each prior is symmetric in S given T.',
+ {m:'spearman_TabsS',s:1},
+ (st,fig,side)=>{
+  const w=W(fig),M=DATA.step3.measures,hA=Math.round(w*.36),pw=(w-80)/3,hB=Math.round(pw*.9)+60,h=hA+hB+20;
+  const vals=M.map(r=>r[st.m]),ses=M.map(r=>r[st.m+'_se']),lo=Math.min(0,...vals.map((v,i)=>v-2*ses[i])),hi=Math.max(...vals.map((v,i)=>v+2*ses[i]))*1.08;
+  const P=Panel(56,20,w-80,hA-60,{x0:0,x1:1.05,y0:lo,y1:hi,xt:[.1,.25,.5,.75,1],xl:'s',yl:MS[st.m]});
+  let s=svgOpen(w,h)+P.s+`<line x1="${P.X(0)}" x2="${P.X(1.05)}" y1="${P.Y(0)}" y2="${P.Y(0)}" stroke="${C.mute}"/>`;
+  CO.forEach((c,k)=>{const g=M.filter(r=>r.coord===c);s+=P.line(g.map(r=>[r.s,r[st.m]]),`stroke="${CC()[k]}" stroke-width="2.5"`);
+    for(const r of g){const v=r[st.m],e=2*r[st.m+'_se'];s+=`<line x1="${P.X(r.s)}" x2="${P.X(r.s)}" y1="${P.Y(v-e)}" y2="${P.Y(v+e)}" stroke="${CC()[k]}"/><circle cx="${P.X(r.s)}" cy="${P.Y(v)}" r="5" fill="${CC()[k]}" data-tip="${c}, s = ${r.s}: ${f(v)} ± ${f(e)}"/>`}
+    s+=`<text x="${P.X(1.05)-4}" y="${36+k*16}" text-anchor="end" font-size="12" fill="${CC()[k]}">${c}</text>`});
+  CO.forEach((c,k)=>{const dd=DATA.step3.draws[`${c}|${st.s===1?'1.0':'0.25'}`],x0=56+k*(pw+12),Q=Panel(x0,hA+30,pw-20,pw*.9,{x0:st.s===1?-8:-2.6,x1:st.s===1?8:1.3,y0:st.s===1?-6:-1.6,y1:st.s===1?6:1.6,xl:'log(T − 2)',yl:k?'':'atanh S',title:`${c}, s = ${st.s}`});
+    let pts='',drop=0;dd.T.forEach((T,i)=>{const a=Math.log(T-2),b=Math.atanh(dd.S[i]);if(!Number.isFinite(b)){drop++;return}pts+=`<circle cx="${Q.X(a).toFixed(1)}" cy="${Q.Y(b).toFixed(1)}" r="1.6"/>`});
+    s+=Q.s+Q.clip+`<g clip-path="url(#${Q.cid})" fill="${CC()[k]}" opacity=".45">${pts}</g>`+(drop?`<text x="${x0+4}" y="${hA+46}" font-size="11" fill="${C.mute}">${drop} with |S| = 1 not shown</text>`:'')});
+  fig.innerHTML=s+'</svg>';
+  side.innerHTML=`<h3>At s = ${st.s}</h3><table><tr><th>Independent in</th><th>ρ(T,|S|)</th><th>90% R₉₅</th><th>reject</th></tr>${CO.map(c=>{const r=M.find(r=>r.coord===c&&r.s===st.s);return`<tr><td>${c}</td><td>${f(r.spearman_TabsS,2)}</td><td>${f(r.R95_q05,2)}–${f(r.R95_q95,1)}</td><td>${f(100*r.rejection_rate,1)}%</td></tr>`}).join('')}</table><p class="note">1,000 of 20,000 draws shown per panel; measures from data/step3.json (error bars ±2 MC SE).</p>`},
+ st=>`<label>Measure <select id="m3">${Object.entries(MS).map(([k,v])=>`<option value="${k}"${k===st.m?' selected':''}>${v}</option>`).join('')}</select></label><button type="button" id="s025" class="${st.s===.25?'on':''}">draws at s = 0.25</button><button type="button" id="s1" class="${st.s===1?'on':''}">draws at s = 1</button>`);
+
+/* RQ4 */
+const G4={width:['W×0.5','W×2'],family:['T-fam','S-fam'],dependence:['dep+','dep−']};
+tab('rq4','RQ4 Sensitivity','Width dominates the tails; family is invisible below the 99.9th percentile',
+ 'Doubling both widths takes the 95th percentile of R₉₉ from 3.44 to 10.65; matched families differ by z ≤ 2.1; a copula ρ = ±0.5 moves spread from one tail to the other.',
+ {g:'width',k:'R99'},
+ (st,fig,side)=>{
+  const w=W(fig),h=Math.round(w*.55),gr=DATA.step4.grid[st.k],D=DATA.step4.densities,ids=['R',...G4[st.g]],ym=Math.max(...ids.flatMap(i=>D[i][st.k]))*1.05;
+  const P=Panel(52,16,w-70,h-62,{x0:gr[0],x1:gr[gr.length-1],y0:0,y1:ym,logx:true,xl:`${st.k==='R95'?'R₉₅':'R₉₉'} (IQR units, log scale)`,yl:'density'});
+  let s=svgOpen(w,h)+P.s;const pv=ratios(1,0)[st.k];s+=`<line x1="${P.X(pv)}" x2="${P.X(pv)}" y1="${P.Y(0)}" y2="${P.Y(ym)}" stroke="${C.ink}" stroke-dasharray="2 3"/>`;
+  const rows=DATA.step4.rows;
+  ids.forEach((id,k)=>{const col=k?[C.blue,C.orange][k-1]:C.R,lab=rows.find(r=>r.id===id).label;s+=P.line(gr.map((x,i)=>[x,D[id][st.k][i]]),`stroke="${col}" stroke-width="${k?2.5:3.5}"`)+`<text x="${P.X(gr[gr.length-1])-6}" y="${34+k*17}" text-anchor="end" font-size="12" fill="${col}">${esc(lab)}</text>`});
+  fig.innerHTML=s+'</svg>';
+  side.innerHTML=`<h3>Upper tail of ${st.k==='R95'?'R₉₅':'R₉₉'}</h3><table><tr><th>Row</th><th>95th pct</th><th>99th pct</th></tr>${rows.map(r=>`<tr class="${ids.includes(r.id)&&r.id!=='R'?'sel':''}"><td>${esc(r.label)}</td><td>${f(r[st.k+'_q95'],2)} ±${f(r[st.k+'_q95_se'],2)}</td><td>${f(r[st.k+'_q99'],2)} ±${f(r[st.k+'_q99_se'],2)}</td></tr>`).join('')}</table><p class="note">Bootstrap MC SE. Dotted line: probit. From data/step4.json.</p>`},
+ st=>`${Object.keys(G4).map(g=>`<button type="button" data-g="${g}" class="${g===st.g?'on':''}">${g}</button>`).join('')}<label>Quantity <select id="k4"><option value="R95"${st.k==='R95'?' selected':''}>R₉₅</option><option value="R99"${st.k==='R99'?' selected':''}>R₉₉</option></select></label>`);
+
+/* RQ5 */
+const S5=DATA.step5,cen=id=>id==='P-Sym'||id==='P-Dir'?C.violet:id==='R'?C.R:({P:C.blue,H:C.orange,L:C.aqua})[id.split('-').pop()];
+tab('rq5','RQ5 Prior set','Nine priors, nine distinct quantile readings — P-Dir is P-R-L mirrored',
+ 'Each bar is a prior’s central 90% interval; circles are medians; the dotted line is P0 (probit). P-Sym and P-D-P share an R₉₅ range but differ in D. Select a prior to read it in words and see 2,000 draws computed in this page.',
+ {p:'R'},
+ (st,fig,side)=>{
+  const w=W(fig),rows=S5.filter(r=>r.id!=='P0'),rh=30,h=rows.length*rh+70,pw=(w-90)/3;let s=svgOpen(w,h);
+  [['R95','R₉₅',.6,4.6],['R05','R₀₅',.6,4.6],['D','D',-2.2,2.2]].forEach(([k,lab,lo,hi],c)=>{const x0=70+c*(pw+10),P=Panel(x0,20,pw-10,rows.length*rh,{x0:lo,x1:hi,y0:0,y1:rows.length,yt:[],xt:k==='D'?[-2,-1,0,1,2]:[1,2,3,4],xl:lab});
+    s+=P.s;const p0=S5.find(r=>r.id==='P0')[k+'_q50'];s+=`<line x1="${P.X(p0)}" x2="${P.X(p0)}" y1="20" y2="${20+rows.length*rh}" stroke="${C.ink}" stroke-dasharray="2 3"/>`;
+    rows.forEach((r,i)=>{const y=20+i*rh+rh/2,col=cen(r.id),sel=r.id===st.p;s+=`<rect x="${x0}" y="${y-rh/2}" width="${pw-10}" height="${rh}" fill="${sel?C.acc:'transparent'}" opacity=".12" data-p="${r.id}"/><line x1="${P.X(r[k+'_q05'])}" x2="${P.X(r[k+'_q95'])}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="7" stroke-linecap="round" data-p="${r.id}" data-tip="${r.id}: ${lab} ${f(r[k+'_q05'],2)} to ${f(r[k+'_q95'],2)}"/><circle cx="${P.X(r[k+'_q50'])}" cy="${y}" r="5" fill="${C.bg}" stroke="${col}" stroke-width="2.5" data-p="${r.id}"/>`;
+      if(!c)s+=`<text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="13" font-weight="${sel?700:400}" fill="${sel?C.acc:C.ink}" data-p="${r.id}">${r.id}</text>`})});
+  fig.innerHTML=s+'</svg>';
+  fig.querySelector('svg').onclick=e=>{const p=e.target.getAttribute('data-p');if(p){st.p=p;render()}};
+  const pr=PRI[st.p],g=rng(20261213),n=2000,sw=Math.min(360,side.clientWidth-28||320),Q=Panel(56,10,sw-66,sw*.75,{x0:-3.5,x1:2.5,y0:-2,y1:2,xl:'log(T − 2)',yl:'atanh S'});
+  let pts='';for(let i=0;i<n;i++){const a=pr.mT+pr.sT*g(),b=pr.mS+pr.sS*g();pts+=`<circle cx="${Q.X(a).toFixed(1)}" cy="${Q.Y(b).toFixed(1)}" r="1.5"/>`}
+  const rr=S5.find(r=>r.id===st.p);
+  side.innerHTML=`<h3>${esc(st.p)}</h3><p>${esc(rr.interpretation)}</p>${svgOpen(sw,sw*.75+50)}${Q.s}${Q.clip}<g clip-path="url(#${Q.cid})" fill="${cen(st.p)}" opacity=".4">${pts}</g>${Q.line(rRegion(.9).map(p=>[p.lt,p.as]),`stroke="${C.R}" stroke-width="2" stroke-dasharray="2 3"`)}</svg><p class="note">2,000 draws generated here (seed 20261213); gray: R's 90% region. Intervals from tables/step5_prior_set.csv.</p>`},
+ st=>`<label>Prior <select id="p5">${PIDS.map(p=>`<option${p===st.p?' selected':''}>${p}</option>`).join('')}</select></label>`);
+
+/* RQ6 */
+tab('rq6','RQ6 Predictive','Diffuse priors draw visibly extreme curves; concentrated ones almost none',
+ 'Share of 20,000 draws with R₉₅ > 3 or R₀₅ > 3: P-C-P 0, R 0.91%, P-R-H 9.6%, P-Sym 9.6%, P-D-P 13.5%. The center matters as much as the width. Orange: extreme draws.',
+ {p:'P-D-P'},
+ (st,fig,side)=>{
+  const w=W(fig),h=Math.round(w*.6),dr=DATA.step6.draws[st.p],P=Panel(48,16,w-66,h-62,{x0:-6,x1:6,y0:0,y1:1,xl:'standardized x (median 0, IQR 1)',yl:'F(x)'});
+  let s=svgOpen(w,h)+P.s;const ord=dr.delta.map((_,i)=>i).sort((a,b)=>dr.extreme[a]-dr.extreme[b]);
+  for(const i of ord){const ex=dr.extreme[i];s+=P.line(PGRID.map(p=>[stdQ(p,dr.delta[i],dr.u[i]),p]),`stroke="${ex?C.orange:C.blue}" stroke-width="${ex?1.6:1}" opacity="${ex?.95:.45}"`)}
+  s+=P.line(PGRID.map((p,i)=>[probitX[i],p]),`stroke="${C.ink}" stroke-width="2.5"`);
+  const t=DATA.step6.table.find(r=>r.id===st.p);
+  fig.innerHTML=s+`<text x="56" y="34" font-size="14" fill="${C.ink}">${st.p}: ${f(100*t.share_extreme,2)}% extreme (${Math.round(t.share_extreme*20000).toLocaleString()} / 20,000); ${t.extreme_in_50_shown} of 50 shown</text></svg>`;
+  side.innerHTML=`<h3>Extreme share by prior</h3><table><tr><th>Prior</th><th>extreme</th><th>R₉₅ &gt; 3</th><th>R₀₅ &gt; 3</th></tr>${DATA.step6.table.map(r=>`<tr class="${r.id===st.p?'sel':''}"><td>${r.id}</td><td>${f(100*r.share_extreme,2)}%</td><td>${f(100*r.share_R95_gt3,2)}%</td><td>${f(100*r.share_R05_gt3,2)}%</td></tr>`).join('')}</table><p class="note">Binomial MC SE ≤ 0.24 points. Curves from data/step6.json.</p>`},
+ st=>PIDS.map(p=>`<button type="button" data-p6="${p}" class="${p===st.p?'on':''}">${p}</button>`).join(''));
+
+/* RQ7 */
+const CL={'central 50%':'50%','central 90%':'90%','outside':'out'};
+tab('rq7','RQ7 Matrix','Concentrated priors exclude most non-normal curves; the diffuse prior contains all',
+ 'Prior percentile of each curve’s tail ratio; label = class from the more extreme of R₉₅ and R₀₅ (* = could flip within ±2 MC SE). Select a cell for the worked example: that prior’s 50 draws with the curve overlaid.',
+ {k:'R95',p:'P-C-P',c:'Lognormal'},
+ (st,fig,side)=>{
+  const w=W(fig),PR=DATA.step7.priors,CU=DATA.step7.curves,cw=(w-150)/CU.length,rh=34,hA=PR.length*rh+110;
+  let s=svgOpen(w,hA);
+  PR.forEach((p,i)=>{s+=`<text x="62" y="${30+i*rh+rh/2+4}" text-anchor="end" font-size="13" fill="${p==='R'?C.R:C.ink}" font-weight="${p===st.p?700:400}">${p}</text>`;
+    CU.forEach((c,j)=>{const cell=DATA.step7.cells.find(x=>x.prior===p&&x.curve===c),v=cell['pct_'+st.k],x=70+j*cw,y=30+i*rh,sel=p===st.p&&c===st.c;
+      s+=`<rect x="${x}" y="${y}" width="${cw-2}" height="${rh-2}" fill="${div((v-.5)*2)}" stroke="${sel?C.acc:'none'}" stroke-width="3" data-pc="${p}|${c}" data-tip="${p} × ${c}: R95 pct ${f(cell.pct_R95,3)}, R05 pct ${f(cell.pct_R05,3)} → ${cell.cls}${cell.borderline?' (borderline)':''}"/><text x="${x+cw/2}" y="${y+rh/2+4}" text-anchor="middle" font-weight="${cell.cls==='outside'?700:400}" fill="${Math.abs(v-.5)>.35?'#fff':C.ink}" pointer-events="none" font-size="${cw<72?10:12}">${cw<72?'':f(v,2)+' '}${CL[cell.cls]}${cell.borderline?'*':''}</text>`})});
+  CU.forEach((c,j)=>{s+=`<text transform="translate(${70+j*cw+cw/2},${30+PR.length*rh+12}) rotate(30)" font-size="12" fill="${COL[c]}">${esc(c)}</text>`});
+  s+=`<text x="70" y="18" font-size="13" fill="${C.ink}">${st.k==='R95'?'R₉₅ (upper tail)':'R₀₅ (lower tail)'}: prior percentile of the curve's value</text></svg>`;
+  const dr=DATA.step6.draws[st.p],cv=CURVES.find(c=>c.name===st.c),hB=Math.round(w*.5),P=Panel(48,26,w-66,hB-72,{x0:-6,x1:6,y0:0,y1:1,xl:'standardized x (median 0, IQR 1)',yl:'F(x)'});
+  let s2=svgOpen(w,hB)+P.s;dr.delta.forEach((d,i)=>{s2+=P.line(PGRID.map(p=>[stdQ(p,d,dr.u[i]),p]),`stroke="${cen(st.p)}" stroke-width="1" opacity=".4"`)});
+  s2+=P.line(PGRID.map((p,i)=>[probitX[i],p]),`stroke="${C.ink}" stroke-width="1.5" stroke-dasharray="5 4"`)+P.line(PGRID.map((p,i)=>[cv.x[i],p]),`stroke="${cv.color}" stroke-width="4"`);
+  s2+=`<text x="48" y="16" font-size="14" fill="${C.ink}">${esc(st.p)} × ${esc(st.c)}: 50 prior draws, curve thick, probit dashed</text></svg>`;
+  fig.innerHTML=s+s2;
+  fig.querySelector('svg').onclick=e=>{const pc=e.target.getAttribute('data-pc');if(pc){[st.p,st.c]=pc.split('|');render()}};
+  const cell=DATA.step7.cells.find(x=>x.prior===st.p&&x.curve===st.c);
+  side.innerHTML=`<h3>${esc(st.p)} × ${esc(st.c)}</h3><table><tr><td>Class</td><td><b>${cell.cls}</b>${cell.borderline?' (borderline)':''}</td></tr><tr><td>R₉₅ percentile</td><td>${f(cell.pct_R95)} ± ${f(cell.pct_R95_se)}</td></tr><tr><td>R₀₅ percentile</td><td>${f(cell.pct_R05)} ± ${f(cell.pct_R05_se)}</td></tr><tr><td>Curve R₉₅ / R₀₅</td><td>${f(cell.curve_R95,2)} / ${f(cell.curve_R05,2)}</td></tr><tr><td>T, S percentile (exact)</td><td>${f(cell.pct_T,2)}, ${f(cell.pct_S,2)}</td></tr><tr><td>HPD level (not invariant)</td><td>${f(cell.hpd_level,2)}</td></tr></table><p class="note">Percentiles from 20,000 draws (data/step7.json); curves from data/step6.json.</p>`},
+ st=>`<button type="button" id="k95" class="${st.k==='R95'?'on':''}">R₉₅ percentiles</button><button type="button" id="k05" class="${st.k==='R05'?'on':''}">R₀₅ percentiles</button>`);
+
+/* ---------------- layout + routing ---------------- */
+const main=document.getElementById('main'),nav=document.getElementById('tabs');
+nav.innerHTML=TABS.map(t=>`<a href="#${t.id}">${t.label}</a>`).join('');
+main.innerHTML=TABS.map(t=>`<section id="sec-${t.id}" hidden><h2>${t.title}</h2><p class="res">${t.result}</p><div class="ctl"></div><div class="grid"><div class="fig"></div><div class="side"></div></div></section>`).join('');
+const cur=()=>TABS.find(t=>'#'+t.id===location.hash)||TABS[0];
+function render(){
+  const t=cur(),sec=document.getElementById('sec-'+t.id);
+  for(const x of TABS)document.getElementById('sec-'+x.id).hidden=x!==t;
+  for(const a of nav.children)a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+t.id);
+  const ctl=sec.querySelector('.ctl');
+  ctl.innerHTML=t.controls(t.st)+`<span class="sp"></span><button type="button" class="reset">Reset</button><button type="button" class="exp">Save image</button>`;
+  t.draw(t.st,sec.querySelector('.fig'),sec.querySelector('.side'));
+  bind(t,ctl,sec);
+}
+function bind(t,ctl,sec){
+  const st=t.st,on=(sel,ev,fn)=>{const e=ctl.querySelector(sel);if(e)e[ev]=fn};
+  ctl.querySelector('.reset').onclick=()=>{t.st={...t.init};render()};
+  ctl.querySelector('.exp').onclick=()=>exportTab(sec,t.id);
+  const live=(id,key)=>on('#'+id,'oninput',e=>{st[key]=+e.target.value;e.target.nextElementSibling.textContent=f(st[key],2);t.draw(st,sec.querySelector('.fig'),sec.querySelector('.side'))});
+  live('dT','T');live('dS','S');
+  on('#q1','onchange',e=>{st.q=e.target.value;render()});
+  on('#spTH','onclick',()=>{st.sp='TH';render()});on('#spR','onclick',()=>{st.sp='R';render()});
+  on('#m3','onchange',e=>{st.m=e.target.value;render()});on('#s025','onclick',()=>{st.s=.25;render()});on('#s1','onclick',()=>{st.s=1;render()});
+  ctl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;render()});on('#k4','onchange',e=>{st.k=e.target.value;render()});
+  on('#p5','onchange',e=>{st.p=e.target.value;render()});
+  ctl.querySelectorAll('[data-p6]').forEach(b=>b.onclick=()=>{st.p=b.dataset.p6;render()});
+  on('#k95','onclick',()=>{st.k='R95';render()});on('#k05','onclick',()=>{st.k='R05';render()});
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(render,120)});ro.observe(main);
+const reTheme=()=>{setC();render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTheme);
+new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------------- self-check against Python reference values ---------------- */
+function runChecks(){
+  const out=[],tol=1e-6,cmp=(a,b)=>Math.abs(a-b)/Math.max(1,Math.abs(b));
+  out.push(['constants Z, B, A95, A99, T0 vs core.py',Math.max(cmp(Z,RC.Z),cmp(B,RC.B),cmp(A95,RC.A95),cmp(A99,RC.A99),cmp(T0,RC.T0))]);
+  let e1=0,e2=0,e3=0;for(const p of DATA.reference.points){const d=dOfT(p.T_in),u=Math.atanh(p.S_in),r=ratios(d,u),df=diffs(d,u),a=anchors(d,u);
+    e1=Math.max(e1,...['T','H','S','R95','R05','R99','R01','D'].map(k=>cmp(r[k],p[k])));e2=Math.max(e2,...['IQR','W','U','L'].map(k=>cmp(df[k],p[k])),cmp(d,p.delta),cmp(u,p.u));e3=Math.max(e3,...a.map((v,i)=>cmp(v,p.anchors[i])))}
+  out.push([`ratios at ${DATA.reference.points.length} reference points`,e1],['differences, δ, u at reference points',e2],['anchors q1…q5 at reference points',e3]);
+  let e4=0;for(const c of CAT){e4=Math.max(e4,cmp(dOfT(c.T),c.delta),cmp(Math.atanh(c.S),c.u))}out.push(['catalog (T, S) → (δ, u) inversion vs step2_catalog.csv',e4]);
+  let mis=0;for(const [p,dr] of Object.entries(DATA.step6.draws))dr.delta.forEach((d,i)=>{const r=ratios(d,dr.u[i]);if((r.R95>3||r.R05>3)!==!!dr.extreme[i])mis++});
+  out.push(['Step 6 extreme flags recomputed from closed forms (mismatches)',mis]);
+  const cls=(a,b)=>{const e=Math.max(Math.abs(a-.5),Math.abs(b-.5));return e<=.25?'central 50%':e<=.45?'central 90%':'outside'};
+  out.push(['Step 7 classes recomputed from percentiles (mismatches)',DATA.step7.cells.filter(c=>cls(c.pct_R95,c.pct_R05)!==c.cls).length]);
+  const ok=out.every(([,v])=>v<tol),b=document.getElementById('checks');
+  b.textContent=ok?`checks ✓ ${out.length}/${out.length}`:`checks ✗ ${out.filter(([,v])=>!(v<tol)).length} failed`;b.className=ok?'ok':'bad';
+  const list=document.getElementById('checklist');
+  list.innerHTML=`<table><tr><th>Check (page vs Python, tolerance 1e-6)</th><th>max error / count</th><th></th></tr>${out.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${Number.isInteger(v)?v:v.toExponential(2)}</td><td>${v<tol?'✓':'✗'}</td></tr>`).join('')}</table><p class="note">Build ${esc(DATA.provenance.page_build)}; data steps 3/4/6/7: ${esc(DATA.provenance.step7)}.</p>`;
+  b.onclick=()=>{list.hidden=!list.hidden;b.setAttribute('aria-expanded',String(!list.hidden))};
+  window.__checks=out;
+}
+render();runChecks();
+}
+</script>
+</body>
+</html>
