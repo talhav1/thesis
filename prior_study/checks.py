@@ -1,6 +1,6 @@
 """Collects every check of the prior study -> tables/checks.csv.
 
-Step 1 checks live in step1_ratios.step1_checks().
+Step N checks (N >= 1) live in stepN_*.stepN_checks().
 
 Step 0 (implementation verification), Prior_Study_Plan.md Sec. 4:
   0.1 probit values
@@ -142,7 +142,8 @@ def step0_checks():
 def main():
     commit = config.provenance()
     import step1_ratios
-    rows = step0_checks() + step1_ratios.step1_checks()
+    import step2_catalog
+    rows = step0_checks() + step1_ratios.step1_checks() + step2_catalog.step2_checks()
     for r in rows:
         r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {r['step']}]")
     out = HERE / "tables" / "checks.csv"

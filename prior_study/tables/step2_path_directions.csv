@@ -1,0 +1,4 @@
+family,S_range,T_range,S_monotone,T_monotone,on_S0,spearman_logT_atanhS,direction
+lognormal,"[0.144, 0.835]","[2.421, 3.366]",True,True,False,1,positive
+weibull,"[-0.317, 0.855]","[2.319, 2.645]",True,False,False,-0.7023,negative
+student_t,"[0.000, 0.000]","[2.458, 3.025]",False,True,True,,none (S = 0)

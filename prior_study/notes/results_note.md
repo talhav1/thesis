@@ -17,3 +17,13 @@
 - **Surprises:** (1) asymmetry is not determined by S alone — the same S gives a larger D at heavier tails, so "moderate skew" in S is more extreme in quantile terms when T is large. (2) On the short side, the tail ratio is non-monotone in T: for S = −0.5, R₉₅ falls from 0.95 (T = 2.02) to 0.87 (T = 2.3) and then rises; for S = −0.8, the minimum is 0.61 at T = 3.3 (mirror image for R₀₅ at S > 0). Heavier tails do not always lengthen both tails.
 - **Proposed addition (not done):** report the sensitivities per prior sd in R's coordinates (log(T−2), atanh S), which gives the one-sd effect of each prior coordinate in IQR units.
 - **Run:** seed [20261213, 1]; provenance in `tables/checks.csv`.
+
+## Step 2 — Standard distributions in ratio space (RQ2)
+
+- **Question:** where do the 8 catalog curves and 3 family paths lie in (T, H, S), and how well does an anchor-matched SAS represent them?
+- **Computed:** `tables/step2_catalog.csv` (T, H, S, R's, (δ, u), gaps at 0.95/0.99), `tables/step2_family_paths.csv`, `tables/step2_path_directions.csv`, `figs/step2_TH.png`. Checks 2.1–2.5 pass.
+- **Result:** near-normal curves sit close to T₀ = 2.41 (Beta(5,8) 2.31, logistic 2.65); skewed curves: cloglog S = −0.45, lognormal S = +0.59. Gap at q₀.₉₅ ≤ 0.004 IQR for every catalog curve (≤ 0.011 on all paths) — but this is near-automatic, because p₂ = 0.948 is almost at 0.95. Gap at q₀.₉₉ is the informative one: logistic −0.08, cloglog +0.08, lognormal −0.31 IQR; on the paths up to −1.21 (lognormal σ_ln = 1) and −0.47 (t₃). Large gaps are negative: beyond the anchors, matched SAS puts the far tail too close to the median.
+- **Directions (approved rule: S-monotone paths only):** lognormal positive (ρ_s = 1.00: heavier ↔ more right-skewed); Weibull negative (ρ_s = −0.70; S monotone, T not); Student t on S = 0. The two recorded directions conflict.
+- **Surprises:** (1) the §3.4 inversion matches 4 of the 5 anchor degrees of freedom (median, IQR, W, U − L); the inner asymmetry (q₄ + q₂ − 2q₃) is free, with misfit up to 0.05 IQR (lognormal). My first version of check 2.2 assumed all 5 anchors match; it was re-specified, not loosened. (2) The conflicting directions suggest dependence is between T and |S| rather than T and S (mirroring a curve flips the sign of S but not T), which a Gaussian copula on (log(T − 2), atanh S) cannot express.
+- **Decision (Tal, 2026-12-13):** Step 4 dependence row runs both ρ = +0.5 and ρ = −0.5, labeled illustrative, since the recorded directions conflict. **Proposed addition (not done):** lower-tail gaps at 0.05 / 0.01 (cloglog's long tail is the lower one).
+- **Run:** seed n/a (deterministic); provenance in `tables/checks.csv`.
