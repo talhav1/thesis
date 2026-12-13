@@ -27,3 +27,14 @@
 - **Surprises:** (1) the §3.4 inversion matches 4 of the 5 anchor degrees of freedom (median, IQR, W, U − L); the inner asymmetry (q₄ + q₂ − 2q₃) is free, with misfit up to 0.05 IQR (lognormal). My first version of check 2.2 assumed all 5 anchors match; it was re-specified, not loosened. (2) The conflicting directions suggest dependence is between T and |S| rather than T and S (mirroring a curve flips the sign of S but not T), which a Gaussian copula on (log(T − 2), atanh S) cannot express.
 - **Decision (Tal, 2026-12-13):** Step 4 dependence row runs both ρ = +0.5 and ρ = −0.5, labeled illustrative, since the recorded directions conflict. **Proposed addition (not done):** lower-tail gaps at 0.05 / 0.01 (cloglog's long tail is the lower one).
 - **Run:** seed n/a (deterministic); provenance in `tables/checks.csv`.
+
+## Step 3 — Coordinates and induced dependence (RQ3)
+
+- **Question:** does the coordinate system of an "independent" prior induce T–S dependence?
+- **Computed:** 3 coordinates × s ∈ {0.1, 0.25, 0.5, 0.75, 1}, 20,000 draws each, shared log δ ~ N(0, s²). `tables/step3_dependence.csv`, `figs/step3_dependence.png`, `figs/step3_ranges.png`, `figs/step3_scatter.png`, `data/step3.json`. Checks 3.1–3.4 pass.
+- **Result:** hypothesis confirmed for two of three. (log δ, ε): dependence grows with s — ρ(T, |S|) = 0.10, 0.25, 0.45, 0.59, 0.70; dCor² 0.003 → 0.11. (log δ, ε/δ): none at any s (all measures within 2.6 SE of 0). (T, H): weak *negative* dependence, ρ(T, |S|) = −0.08 to −0.23 (largest at s = 0.5), rejection rate 0, 0.1%, 8.9%, 24.6%, 37.0%.
+- **Ranges:** at s = 0.25 the three agree (R₉₅ 90% range ≈ 0.95–1.7). At s = 1 they diverge: (log δ, ε) pushes the short-side tail down (R₉₅ 5th pct 0.23 vs 0.60); (T, H) truncation removes light-tailed draws and stretches T (95th pct 44.9 vs 26.9).
+- **Surprises:** (1) Spearman ρ(T, S) is ≈ 0 for all three (|ρ| ≤ 0.018): every prior here is symmetric in S given T, so dependence lives in |S|. I added ρ(T, |S|) for this reason (marked "added"); dCor (plan) agrees. (2) The (T, H) dependence is mostly not from truncation: at s = 0.1 there are no rejections, yet ρ(T, |S|) = −0.08, because S = H/h(T) inflates |S| for light tails (small h). (3) 64 draws (0.3%) in (log δ, ε) at s = 1 have |S| = 1 in float64 (u > 19); counted, not dropped.
+- **Process note:** the first run failed check 3.4 (max z = 4.7, from dCor). Cause: an SE estimated from 10 subsamples is noisy (|z| > 3 in 6.7% of pure-null simulations). Fixed by using 50 subsamples (z now 2.6); the threshold was not changed.
+- **Role:** supports (T, S) — equivalently (log δ, ε/δ) — as the coordinate system for Steps 4–7.
+- **Run:** seed [20261213, 3] (spawned streams per cell); provenance in `tables/checks.csv`.

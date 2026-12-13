@@ -143,7 +143,9 @@ def main():
     commit = config.provenance()
     import step1_ratios
     import step2_catalog
-    rows = step0_checks() + step1_ratios.step1_checks() + step2_catalog.step2_checks()
+    import step3_coordinates
+    rows = (step0_checks() + step1_ratios.step1_checks() + step2_catalog.step2_checks()
+            + step3_coordinates.step3_checks())
     for r in rows:
         r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {r['step']}]")
     out = HERE / "tables" / "checks.csv"
