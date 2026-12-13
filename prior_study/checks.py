@@ -1,5 +1,7 @@
 """Collects every check of the prior study -> tables/checks.csv.
 
+Step 1 checks live in step1_ratios.step1_checks().
+
 Step 0 (implementation verification), Prior_Study_Plan.md Sec. 4:
   0.1 probit values
   0.2 closed forms vs. numerical quantiles of the SAS CDF          (< 1e-8)
@@ -139,9 +141,10 @@ def step0_checks():
 
 def main():
     commit = config.provenance()
-    rows = step0_checks()
+    import step1_ratios
+    rows = step0_checks() + step1_ratios.step1_checks()
     for r in rows:
-        r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {STEP}]")
+        r.update(commit=commit, seed=f"[{config.GLOBAL_SEED}, {r['step']}]")
     out = HERE / "tables" / "checks.csv"
     out.parent.mkdir(exist_ok=True)
     with open(out, "w", newline="") as f:

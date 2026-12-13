@@ -1,0 +1,7 @@
+parameter,median,IQR,W,U,L,T,H,S,R95,R05,R99,R01,D
+mu,yes,no,no,no,no,no,no,no,no,no,no,no,no
+sigma,yes (not at S=0),yes,yes,yes,yes,no,no,no,no,no,no,no,no
+eps (delta fixed),yes,yes,yes,yes,yes,no,yes,yes,yes,yes,yes,yes,yes
+delta (eps fixed),yes (not at S=0),yes,yes,yes,yes,yes,yes (not at S=0),yes (not at S=0),yes,yes,yes,yes,yes (not at S=0)
+delta (u fixed) = T,no,yes,yes,yes,yes,yes,yes (not at S=0),no,yes,yes,yes,yes,yes (not at S=0)
+u (delta fixed) = S,yes,yes,yes,yes,yes,no,yes,yes,yes,yes,yes,yes,yes
