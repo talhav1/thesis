@@ -80,3 +80,23 @@
 - **Borderline (class could flip within ±2 MC SE):** R × cloglog (R₉₅ pct 0.049 ± 0.0015, at the 0.05 edge) and R × Beta(5,8) (R₀₅ pct 0.244, at the 0.25 edge).
 - **Check note:** 7.1's max z = 3.69 (threshold 3.9, set before the run) comes from one cell tested twice (T = 3 for both SAS-heavy curves) under P-Sym, whose T draws have KS p = 0.002. Diagnostic only, not used in results: 200 fresh P-Sym samples give uniform KS p-values (0.5% below 0.01), so this is a chance fluctuation of the planned seed, not a sampler error. The planned seed was kept.
 - **Run:** seed [20261213, 7] (spawned streams per prior); provenance in `tables/checks.csv`.
+
+## Step 0 addendum (plan v6) — conversion checks
+
+- **Question:** are the new §3.3 conversions IQR/σ = 2 cosh u sinh x and (m − μ)/σ = sinh u correct?
+- **Computed:** check 0.6 (own stream [20261213, 0, 6], so checks 0.1–0.5 reproduce their committed values exactly): plan reference values; probit IQR/σ = 2z exactly; closed form vs. root-finding on the SAS CDF at 1,000 random parameter sets.
+- **Result:** 3/3 pass. Probit IQR/σ = 1.3490; T = 3, S = 0 → 2.2361; T₀, S = 0.5 → 1.5577, (m − μ)/σ = 0.5774. Max error vs. numerical 1.4e-14 (tol 1e-8).
+- **Surprises:** none.
+
+## Step 8 — Location–scale coordinates (RQ8)
+
+- **Question:** does a location–scale prior in (μ, σ) rather than (median, IQR) induce dependence between scale and shape, and how does that change the implied absolute tail quantiles?
+- **Computed:** shape priors R and P-D-P × LS-σ / LS-Q (s_m = s_s = 0.25, σ₀ = 1/(2z)), 20,000 draws per run, with common random numbers (same shape draws and same (z_m, z_s) in both LS specs, so every difference is caused by the coordinates alone). Spearman measures and 90% intervals with bootstrap SE (200); variance decomposition of log(q₀.₉₅ − m); catalog conversion table. `tables/step8_locscale.csv`, `tables/step8_catalog_conversion.csv`, `figs/step8_scatter.png`, `figs/step8_intervals.png`, `data/step8.json`. Checks 8.1–8.5 pass.
+- **Result — hypothesis holds for T and the median, only weakly for |S|:** under LS-σ, ρ(log IQR, T) = +0.856 (R) / +0.943 (P-D-P), ρ(m, S) = +0.635 / +0.853, ρ(log IQR, |S|) = +0.069 / +0.150 (all ±≤0.007). Under LS-Q all three are within 1.5 SE of 0.
+- **Absolute tail quantiles:** 90% interval of q₀.₉₅ (reference units): R 0.24–4.65 (LS-σ) vs 0.58–2.34 (LS-Q), width ×2.5; P-D-P −0.13–26.7 vs 0.52–4.56, width ×6.6. Same for q₀.₀₅ by symmetry. The implied median interval widens from ±0.41 to ±0.56 (R) and ±0.93 (P-D-P); the implied IQR interval from 0.66–1.50 to 0.45–2.50 (R) and 0.27–6.81 (P-D-P).
+- **Decomposition of Var(log(q₀.₉₅ − m)):** LS-Q is additive (covariance share ≈ 0): scale 53% / shape 46% under R, 16% / 84% under P-D-P. LS-σ quadruples the variance under R (0.47 vs 0.12) and multiplies it by 5.5 under P-D-P (2.05 vs 0.37); the covariance term is 31% / 36% of it (corr(log IQR, log R₉₅) = 0.59 / 0.67).
+- **Catalog conversion (σ relative to the probit-equivalent scale IQR/(2z)):** logistic 0.78, cloglog 0.76, lognormal 0.63, Beta(5,8) 1.15, SAS-light 1.47, SAS-heavy 0.60, SAS-heavy-skew 0.48. Heavier-than-probit curves have an SAS σ well below their probit-equivalent scale; the median offset (m − μ)/IQR reaches −0.28 (cloglog) and +0.34 (lognormal).
+- **Surprises:** (1) under LS-σ × P-D-P, 5% of draws put q₀.₉₅ below the reference median (5th pct −0.13): light-tailed draws (T → 2) shrink the IQR and skewed draws move the median, together enough to cross. (2) The |S| effect on the IQR is small at these widths; the scale–shape coupling under LS-σ is almost entirely through T. (3) Check 8.2's largest z (−3.16, sd of z_s in the P-D-P stream) is near its threshold (3.5, set before the run) — a chance value among 8 distinct tests; the sampler is numpy's standard normal.
+- **Recommendation for the follow-up estimation study:** LS-Q. It keeps "independent" meaning independent in quantile terms, and the stated widths (median ±0.41 IQR, IQR within ×1.51) hold for every shape; under LS-σ the same stated widths are re-scaled by the shape draw.
+- **For Felix's σ finding:** the conversion table gives one testable reading: if the truth is heavier-tailed than probit, the SAS σ of the truth is below the probit-equivalent σ (0.60× for SAS-heavy), so a σ prior "with median below the true value" may simply be centered on the SAS-correct scale. To test in the follow-up, not concluded here.
+- **Run:** seed [20261213, 8] (spawned streams per shape prior; bootstrap [.., 8, 999]); provenance in `tables/checks.csv`.

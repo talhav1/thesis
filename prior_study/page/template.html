@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAS shape priors</title>
-<meta name="claude:search" content="An interactive companion to a statistics study of priors on the shape of the sinh–arcsinh distribution. Tabs walk through definitions and seven research questions with sliders, heat maps, curve draws and density plots of quantile ratios such as tail spread and skew. It looks like a precision instrument panel: aluminium grey, black text, an orange pointer.">
+<meta name="claude:search" content="An interactive companion to a statistics study of priors on the shape of the sinh–arcsinh distribution. Tabs walk through definitions and eight research questions with sliders, heat maps, curve draws and density plots of quantile ratios such as tail spread and skew. It looks like a precision instrument panel: aluminium grey, black text, an orange pointer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ nav a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
 <header>
   <div>
     <h1>Width decides the tails; skew decides which curves fit</h1>
-    <p>Priors on the shape of the sinh–arcsinh family, read through the quantile ratios they imply. Each tab opens on its finding; controls change the view, Reset returns to it.</p>
+    <p>Priors on the shape of the sinh–arcsinh family, read through the quantile ratios they imply, and the location–scale coordinates they sit in. Each tab opens on its finding; controls change the view, Reset returns to it.</p>
   </div>
   <button id="checks" type="button" aria-expanded="false">checks …</button>
 </header>
@@ -93,6 +93,11 @@ const ratios=(d,u)=>{const x=B/d,den=2*Math.cosh(u)*Math.sinh(x),su=Math.sinh(u)
   const R95=(Math.sinh(u+A95/d)-su)/den,R05=(su-Math.sinh(u-A95/d))/den,R99=(Math.sinh(u+A99/d)-su)/den,R01=(su-Math.sinh(u-A99/d))/den;
   return{T:2*Math.cosh(x),H:Math.tanh(u)*Math.tanh(x),S:Math.tanh(u),R95,R05,R99,R01,D:R95-R05}};
 const diffs=(d,u)=>{const x=B/d,su=Math.sinh(u);return{IQR:2*Math.cosh(u)*Math.sinh(x),W:2*Math.cosh(u)*Math.sinh(2*x),U:Math.sinh(u+2*x)-su,L:su-Math.sinh(u-2*x)}};
+const conv=(d,u)=>({IQR_sigma:2*Math.cosh(u)*Math.sinh(B/d),m_offset:Math.sinh(u)});
+const lsDraw=(spec,d,u,zm,zs,L)=>{const c=conv(d,u);let mu,sg,m,IQR; // Sec. 3.6, mirrors core.sample_LS
+  if(spec==='LS-σ'){mu=L.s_m*zm;sg=L.sigma0*Math.exp(L.s_s*zs);m=mu+sg*c.m_offset;IQR=sg*c.IQR_sigma}
+  else{m=L.s_m*zm;IQR=Math.exp(L.s_s*zs);sg=IQR/c.IQR_sigma;mu=m-sg*c.m_offset}return{mu,sigma:sg,m,IQR}};
+const absQ=(p,mu,sg,d,u)=>mu+sg*Math.sinh(Math.asinh(qnorm(p))/d+u);
 const anchors=(d,u)=>[-2,-1,0,1,2].map(j=>Math.sinh(u+j*B/d));
 const stdQ=(p,d,u)=>(Math.sinh(Math.asinh(qnorm(p))/d+u)-Math.sinh(u))/(2*Math.cosh(u)*Math.sinh(B/d));
 const stdDens=(xs,d,u)=>{const IQR=2*Math.cosh(u)*Math.sinh(B/d),m=Math.sinh(u),e=d*u;
@@ -161,8 +166,8 @@ const tab=(id,label,title,result,init,draw,controls)=>TABS.push({id,label,title,
 
 /* Definitions */
 tab('definitions','Definitions','Two numbers fix the shape: T sets tail spread, S the direction of skew',
- 'Move T and S. The curve is shown standardized (median 0, IQR 1); the five anchors q₁…q₅ and the differences IQR, W, U, L are marked, and every ratio is recomputed from the closed forms.',
- {T:+T0.toFixed(3),S:0},
+ 'Move T and S. The curve is shown standardized (median 0, IQR 1); the five anchors q₁…q₅ and the differences IQR, W, U, L are marked, and every ratio is recomputed from the closed forms. IQR/σ and (m − μ)/σ convert the parametric (μ, σ) into quantile terms: at T = 3 the IQR is 2.24σ, not the probit 1.35σ.',
+ {T:T0,S:0},
  (st,fig,side)=>{
   const w=W(fig),h=Math.round(w*.55),d=dOfT(st.T),u=Math.atanh(st.S),xs=Array.from({length:401},(_,i)=>-4+i*8/400);
   const y=stdDens(xs,d,u),y0=stdDens(xs,1,0),ym=Math.max(...y,...y0)*1.05;
@@ -174,8 +179,8 @@ tab('definitions','Definitions','Two numbers fix the shape: T sets tail spread, 
   s+=br(0,4,0,'W')+br(1,3,1,'IQR')+br(0,2,2,'L')+br(2,4,2,'U');
   s+=`<text x="${w-16}" y="${P.Y(ym)+30}" text-anchor="end" font-size="12" fill="${C.R}">dashed: probit</text></svg>`;
   fig.innerHTML=s;
-  const r=ratios(d,u),df=diffs(d,u),rows=[['T = W/IQR',r.T],['H = (U−L)/W',r.H],['S = H/h(T)',r.S],['R₉₅',r.R95],['R₀₅',r.R05],['R₉₉',r.R99],['R₀₁',r.R01],['D = R₉₅ − R₀₅',r.D],['IQR (σ = 1)',df.IQR],['W (σ = 1)',df.W],['U (σ = 1)',df.U],['L (σ = 1)',df.L],['δ',d],['u = ε/δ',u],['ε',d*u]];
-  side.innerHTML=`<h3>Quantities at T = ${f(st.T,2)}, S = ${f(st.S,2)}</h3><table>${rows.map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join('')}</table><p class="note">Probit: T = ${f(T0)}, R₉₅ = R₀₅ = ${f(ratios(1,0).R95)}.</p>`},
+  const r=ratios(d,u),df=diffs(d,u),rows=[['T = W/IQR',r.T],['H = (U−L)/W',r.H],['S = H/h(T)',r.S],['R₉₅',r.R95],['R₀₅',r.R05],['R₉₉',r.R99],['R₀₁',r.R01],['D = R₉₅ − R₀₅',r.D],['IQR/σ (scale conversion)',conv(d,u).IQR_sigma],['(m − μ)/σ (location offset)',conv(d,u).m_offset],['IQR (σ = 1)',df.IQR],['W (σ = 1)',df.W],['U (σ = 1)',df.U],['L (σ = 1)',df.L],['δ',d],['u = ε/δ',u],['ε',d*u]];
+  side.innerHTML=`<h3>Quantities at T = ${f(st.T,2)}, S = ${f(st.S,2)}</h3><table>${rows.map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join('')}</table><p class="note">Probit: T = ${f(T0)}, R₉₅ = R₀₅ = ${f(ratios(1,0).R95)}, IQR/σ = 2z = ${f(2*Z)}, m = μ.</p>`},
  st=>`<label>T <input type="range" id="dT" min="2.02" max="6" step="0.01" value="${st.T}"> <output>${f(st.T,2)}</output></label><label>S <input type="range" id="dS" min="-0.95" max="0.95" step="0.01" value="${st.S}"> <output>${f(st.S,2)}</output></label>`);
 
 /* RQ1 */
@@ -310,6 +315,31 @@ tab('rq7','RQ7 Matrix','Concentrated priors exclude most non-normal curves; the 
   side.innerHTML=`<h3>${esc(st.p)} × ${esc(st.c)}</h3><table><tr><td>Class</td><td><b>${cell.cls}</b>${cell.borderline?' (borderline)':''}</td></tr><tr><td>R₉₅ percentile</td><td>${f(cell.pct_R95)} ± ${f(cell.pct_R95_se)}</td></tr><tr><td>R₀₅ percentile</td><td>${f(cell.pct_R05)} ± ${f(cell.pct_R05_se)}</td></tr><tr><td>Curve R₉₅ / R₀₅</td><td>${f(cell.curve_R95,2)} / ${f(cell.curve_R05,2)}</td></tr><tr><td>T, S percentile (exact)</td><td>${f(cell.pct_T,2)}, ${f(cell.pct_S,2)}</td></tr><tr><td>HPD level (not invariant)</td><td>${f(cell.hpd_level,2)}</td></tr></table><p class="note">Percentiles from 20,000 draws (data/step7.json); curves from data/step6.json.</p>`},
  st=>`<button type="button" id="k95" class="${st.k==='R95'?'on':''}">R₉₅ percentiles</button><button type="button" id="k05" class="${st.k==='R05'?'on':''}">R₀₅ percentiles</button>`);
 
+/* RQ8 */
+const S8=DATA.step8,LSC=()=>({'LS-σ':'#d1495b','LS-Q':C.blue});
+tab('rq8','RQ8 Location–scale','A prior on (μ, σ) couples scale to shape; a prior on (median, IQR) does not',
+ 'Same widths, same random numbers: under LS-σ, heavier tails inflate the implied IQR (ρ(log IQR, T) = 0.94 under P-D-P) and skew moves the median (ρ(m, S) = 0.85); the 90% interval of the absolute q₀.₉₅ is 6.6× wider than under LS-Q (2.5× under R). Toggle to LS-Q to see the coupling vanish.',
+ {ls:'LS-σ',sh:'P-D-P'},
+ (st,fig,side)=>{
+  const w=W(fig),L=S8.ls,dr=S8.draws[st.sh],col=LSC()[st.ls],n=dr.delta.length;
+  const draws=dr.delta.map((d,i)=>({d,u:dr.u[i],T:ratios(d,dr.u[i]).T,...lsDraw(st.ls,d,dr.u[i],dr.z_m[i],dr.z_s[i],L)}));
+  const row=S8.table.find(r=>r.shape===st.sh&&r.ls===st.ls);
+  const hA=Math.round(w*.5),P=Panel(48,30,w-66,hA-76,{x0:-5,x1:5,y0:0,y1:1,xl:'x in reference units (reference probit curve: median 0, IQR 1)',yl:'F(x)'});
+  let s=svgOpen(w,hA)+P.s+P.clip+`<g clip-path="url(#${P.cid})">`;
+  for(const q of draws.slice(0,50))s+=P.line(PGRID.map(p=>[absQ(p,q.mu,q.sigma,q.d,q.u),p]),`stroke="${col}" stroke-width="1" opacity=".5"`);
+  s+='</g>'+P.line(PGRID.map((p,i)=>[probitX[i],p]),`stroke="${C.ink}" stroke-width="2.5"`);
+  s+=`<text x="48" y="18" font-size="14" fill="${C.ink}">${st.sh} × ${st.ls}: 50 CDF draws in absolute units; q₀.₉₅ 90%: ${f(row.q95_q05,2)} to ${f(row.q95_q95,2)}</text></svg>`;
+  const hB=Math.round(w*.48),Q=Panel(56,30,w-76,hB-76,{x0:2.02,x1:30,y0:-2,y1:4,logx:true,xt:[2.1,2.4,3,4,6,10,20],xl:'T (log scale; dotted = probit T₀)',yl:'log IQR'});
+  let pts='';draws.forEach(q=>{pts+=`<circle cx="${Q.X(Math.min(q.T,30)).toFixed(1)}" cy="${Q.Y(Math.log(q.IQR)).toFixed(1)}" r="1.7"/>`});
+  let s2=svgOpen(w,hB)+Q.s+Q.clip+`<line x1="${Q.X(T0)}" x2="${Q.X(T0)}" y1="${Q.Y(-2)}" y2="${Q.Y(4)}" stroke="${C.mute}" stroke-dasharray="2 3"/><line x1="${Q.X(2.02)}" x2="${Q.X(30)}" y1="${Q.Y(0)}" y2="${Q.Y(0)}" stroke="${C.mute}" stroke-dasharray="5 4"/><g clip-path="url(#${Q.cid})" fill="${col}" opacity=".35">${pts}</g>`;
+  s2+=`<text x="56" y="18" font-size="14" fill="${C.ink}">log IQR vs T, ${n.toLocaleString()} draws: Spearman ρ = ${f(row.rho_logIQR_T)} ± ${f(row.rho_logIQR_T_se)} (20,000 draws)</text></svg>`;
+  fig.innerHTML=s+s2;
+  const pct=v=>f(Math.abs(v)<.005?0:100*v,0)+'%';
+  side.innerHTML=`<h3>2 × 2 runs (20,000 draws each)</h3><table><tr><th>Run</th><th>ρ(log IQR, T)</th><th>ρ(m, S)</th><th>q₀.₉₅ 90%</th></tr>${S8.table.map(r=>`<tr class="${r.shape===st.sh&&r.ls===st.ls?'sel':''}"><td style="white-space:nowrap">${r.shape} × ${r.ls}</td><td>${f(r.rho_logIQR_T,2)}</td><td>${f(r.rho_m_S,2)}</td><td>${f(r.q95_q05,2)} to ${f(r.q95_q95,1)}</td></tr>`).join('')}</table>
+  <p class="note">Var(log(q₀.₉₅ − m)) for ${st.sh} × ${st.ls} = ${f(row.var_log_upper)}: log IQR ${pct(row.share_logIQR)}, log R₉₅ ${pct(row.share_logR95)}, covariance ${pct(row.share_cov)}.</p>
+  <h3 style="margin-top:14px">What σ means for each catalog curve</h3><table><tr><th>Curve</th><th>IQR/σ</th><th>σ ÷ IQR/(2z)</th><th>(m − μ)/IQR</th></tr>${S8.conversion.map(c=>`<tr><td><span style="color:${COL[c.curve]}">●</span> ${esc(c.curve)}</td><td>${f(c.IQR_sigma,2)}</td><td>${f(c.sigma_over_probit_eq,2)}</td><td>${f(c.m_offset_IQR,2)}</td></tr>`).join('')}</table><p class="note">Anchor-matched SAS. σ ÷ IQR/(2z) &lt; 1: the curve's SAS σ is below its probit-equivalent scale. Draws computed in this page from data/step8.json (shared shape draws and normals).</p>`},
+ st=>`${['LS-σ','LS-Q'].map(l=>`<button type="button" data-ls="${l}" class="${l===st.ls?'on':''}">${l}</button>`).join('')}<label>Shape prior <select id="sh8">${['R','P-D-P'].map(p=>`<option${p===st.sh?' selected':''}>${p}</option>`).join('')}</select></label>`);
+
 /* ---------------- layout + routing ---------------- */
 const main=document.getElementById('main'),nav=document.getElementById('tabs');
 nav.innerHTML=TABS.map(t=>`<a href="#${t.id}">${t.label}</a>`).join('');
@@ -336,6 +366,7 @@ function bind(t,ctl,sec){
   ctl.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.g=b.dataset.g;render()});on('#k4','onchange',e=>{st.k=e.target.value;render()});
   on('#p5','onchange',e=>{st.p=e.target.value;render()});
   ctl.querySelectorAll('[data-p6]').forEach(b=>b.onclick=()=>{st.p=b.dataset.p6;render()});
+  ctl.querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{st.ls=b.dataset.ls;render()});on('#sh8','onchange',e=>{st.sh=e.target.value;render()});
   on('#k95','onclick',()=>{st.k='R95';render()});on('#k05','onclick',()=>{st.k='R05';render()});
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -355,11 +386,18 @@ function runChecks(){
   let mis=0;for(const [p,dr] of Object.entries(DATA.step6.draws))dr.delta.forEach((d,i)=>{const r=ratios(d,dr.u[i]);if((r.R95>3||r.R05>3)!==!!dr.extreme[i])mis++});
   out.push(['Step 6 extreme flags recomputed from closed forms (mismatches)',mis]);
   const cls=(a,b)=>{const e=Math.max(Math.abs(a-.5),Math.abs(b-.5));return e<=.25?'central 50%':e<=.45?'central 90%':'outside'};
+  let e5=0;for(const p of DATA.reference.points){const c=conv(dOfT(p.T_in),Math.atanh(p.S_in));e5=Math.max(e5,cmp(c.IQR_sigma,p.IQR_sigma),cmp(c.m_offset,p.m_offset))}
+  for(const c of S8.conversion){const v=conv(c.delta,c.u);e5=Math.max(e5,cmp(v.IQR_sigma,c.IQR_sigma),cmp(v.m_offset,c.m_offset))}
+  out.push(['IQR/σ, (m − μ)/σ at reference points and catalog (step8_catalog_conversion)',e5]);
+  let e6=cmp(S8.ls.sigma0,RC.SIGMA0);for(const zz of [-2,-.5,0,1.3]){const a=lsDraw('LS-σ',1,0,zz,-zz,S8.ls),b=lsDraw('LS-Q',1,0,zz,-zz,S8.ls);e6=Math.max(e6,...['mu','sigma','m','IQR'].map(k=>cmp(a[k],b[k])))}
+  for(const [sh,dr] of Object.entries(S8.draws))for(const ls of ['LS-σ','LS-Q'])for(let i=0;i<200;i++){const q=lsDraw(ls,dr.delta[i],dr.u[i],dr.z_m[i],dr.z_s[i],S8.ls),r=ratios(dr.delta[i],dr.u[i]);
+    e6=Math.max(e6,cmp(absQ(.5,q.mu,q.sigma,dr.delta[i],dr.u[i]),q.m),cmp(absQ(.95,q.mu,q.sigma,dr.delta[i],dr.u[i]),q.m+q.IQR*r.R95))}
+  out.push(['Step 8: LS-σ = LS-Q at probit; Q(0.5), Q(0.95) = m, m + IQR·R₉₅',e6]);
   out.push(['Step 7 classes recomputed from percentiles (mismatches)',DATA.step7.cells.filter(c=>cls(c.pct_R95,c.pct_R05)!==c.cls).length]);
   const ok=out.every(([,v])=>v<tol),b=document.getElementById('checks');
   b.textContent=ok?`checks ✓ ${out.length}/${out.length}`:`checks ✗ ${out.filter(([,v])=>!(v<tol)).length} failed`;b.className=ok?'ok':'bad';
   const list=document.getElementById('checklist');
-  list.innerHTML=`<table><tr><th>Check (page vs Python, tolerance 1e-6)</th><th>max error / count</th><th></th></tr>${out.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${Number.isInteger(v)?v:v.toExponential(2)}</td><td>${v<tol?'✓':'✗'}</td></tr>`).join('')}</table><p class="note">Build ${esc(DATA.provenance.page_build)}; data steps 3/4/6/7: ${esc(DATA.provenance.step7)}.</p>`;
+  list.innerHTML=`<table><tr><th>Check (page vs Python, tolerance 1e-6)</th><th>max error / count</th><th></th></tr>${out.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${Number.isInteger(v)?v:v.toExponential(2)}</td><td>${v<tol?'✓':'✗'}</td></tr>`).join('')}</table><p class="note">Build ${esc(DATA.provenance.page_build)}; data steps 3/4/6/7/8: ${esc(DATA.provenance.step8)}.</p>`;
   b.onclick=()=>{list.hidden=!list.hidden;b.setAttribute('aria-expanded',String(!list.hidden))};
   window.__checks=out;
 }

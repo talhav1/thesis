@@ -1,4 +1,4 @@
-"""Configuration for the prior study (Prior_Study_Plan.md v5).
+"""Configuration for the prior study (Prior_Study_Plan.md v6).
 
 Every number here is either stated in the plan or derived from a statement in
 the plan by a closed-form calibration (shown next to it).
@@ -98,3 +98,10 @@ STEP3_S = [0.1, 0.25, 0.5, 0.75, 1.0]
 STEP4_WIDTH = [0.5, 1.0, 2.0]
 STEP6_EXTREME = 3.0       # R95 > 3 or R05 > 3
 FIXED_SIGMA_STEP1 = 1.0   # approved default
+
+# ---------------------------------------------------------------- location-scale priors (Sec. 3.6, Step 8 only)
+SIGMA0 = 1 / (2 * core.Z)                 # reference probit curve: median 0, IQR 1 -> sigma0 ~ 0.741
+LS_SM = 0.25                              # median within +-0.41 IQR w.p. 0.9   (1.645 * 0.25 = 0.411)
+LS_SS = 0.25                              # IQR within a factor 1.51 w.p. 0.9  (exp(1.645 * 0.25) = 1.509)
+LS_SPECS = {"LS-σ": "sigma", "LS-Q": "Q"}
+STEP8_SHAPES = ["R", "P-D-P"]             # shape priors from Step 5

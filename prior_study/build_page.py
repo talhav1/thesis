@@ -1,6 +1,6 @@
 """Build the companion interactive page (Prior_Study_Plan.md Sec. 5.3).
 
-Reads the committed outputs (data/step3|4|6|7.json, tables/step2_*.csv, tables/step5_prior_set.csv),
+Reads the committed outputs (data/step3|4|6|7|8.json, tables/step2_*.csv, tables/step5_prior_set.csv),
 adds reference values computed by core.py for the page's self-check, and writes
 page/index.html from page/template.html (placeholder /*__DATA__*/).
 
@@ -44,16 +44,17 @@ def reference_values():
     T = np.r_[core.T0, 2.2, 3.0, 3.0, rng.uniform(2.02, 6.0, 26)]
     S = np.r_[0.0, 0.0, 0.0, 0.6, rng.uniform(-0.9, 0.9, 26)]
     delta, u = core.delta_from_T(T), np.arctanh(S)
-    rat, dif = core.ratios(delta, u), core.differences(1.0, delta, u)
+    rat, dif, conv = core.ratios(delta, u), core.differences(1.0, delta, u), core.conversions(delta, u)
     pts = []
     for i in range(len(T)):
         rec = dict(T_in=float(T[i]), S_in=float(S[i]), delta=float(delta[i]), u=float(u[i]))
         rec.update({k: float(v[i]) for k, v in rat.items()})
         rec.update({k: float(v[i]) for k, v in dif.items()})
+        rec.update({k: float(v[i]) for k, v in conv.items()})
         q = core.anchors(0.0, 1.0, delta[i] * u[i], delta[i])
         rec["anchors"] = [float(a) for a in q]
         pts.append(rec)
-    const = dict(Z=float(core.Z), B=float(core.B), A95=float(core.A95), A99=float(core.A99), T0=float(core.T0),
+    const = dict(SIGMA0=float(config.SIGMA0), Z=float(core.Z), B=float(core.B), A95=float(core.A95), A99=float(core.A99), T0=float(core.T0),
                  P2=float(core.P2), R_A=float(config.R_A), R_B=float(config.R_B), R_C=float(config.R_C))
     return dict(constants=const, points=pts)
 
@@ -63,10 +64,10 @@ def main():
     cat = catalog_table()   # full precision (the CSV is rounded to 6 significant digits)
     paths = pd.read_csv(HERE / "tables" / "step2_family_paths.csv")
     s5 = pd.read_csv(HERE / "tables" / "step5_prior_set.csv")
-    s3, s4, s6, s7 = load("step3.json"), load("step4.json"), load("step6.json"), load("step7.json")
+    s3, s4, s6, s7, s8 = (load(f"step{k}.json") for k in (3, 4, 6, 7, 8))
     data = dict(
         provenance=dict(page_build=config.provenance(), step3=s3["provenance"], step4=s4["provenance"],
-                        step6=s6["provenance"], step7=s7["provenance"]),
+                        step6=s6["provenance"], step7=s7["provenance"], step8=s8["provenance"]),
         priors={k: {kk: float(vv) for kk, vv in v.items()} for k, v in config.PRIOR_SET.items()},
         reference=reference_values(),
         step2=dict(catalog=cat.to_dict(orient="records"),
@@ -78,6 +79,7 @@ def main():
         step5=s5.drop(columns=[c for c in s5.columns if c.endswith("_se")]).round(6).to_dict(orient="records"),
         step6=dict(table=s6["table"], draws=s6["display_draws"], threshold=s6["threshold"]),
         step7=dict(priors=s7["priors"], curves=s7["curves"], cells=s7["cells"]),
+        step8=dict(ls=s8["ls"], table=s8["table"], conversion=s8["conversion"], draws=s8["draws"]),
     )
     js = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     tpl = (HERE / "page" / "template.html").read_text()

@@ -7,10 +7,12 @@ Contents
   SAS distribution   sas_quantile, sas_cdf                (Sec. 3.1)
   anchors            anchor_levels, anchors               (Sec. 3.2)
   closed forms       differences, ratios                  (Sec. 3.3)
+  conversions        IQR/sigma, (m - mu)/sigma            (Sec. 3.3, v6)
   from quantiles     ratios_from_qfun                     (any curve, by definition)
   inversion          params_from_anchors                  (Sec. 3.4)
   maps               T<->delta, S<->u, h(T)
   prior sampler      sample_TS                            (Sec. 3.5, Step 5 family)
+  location-scale     sample_LS                            (Sec. 3.6, Step 8 only)
 
 Everything here is pure math: no I/O, no randomness except through a passed rng.
 """
@@ -94,6 +96,14 @@ def ratios(delta, u):
     )
 
 
+def conversions(delta, u):
+    """Sec. 3.3 (v6): scale conversion IQR/sigma = 2 cosh u sinh x and
+    location offset (m - mu)/sigma = sinh u. Not location-scale invariant
+    quantities themselves, but ratios of them to sigma depend on shape only."""
+    x = B / delta
+    return dict(IQR_sigma=2 * np.cosh(u) * np.sinh(x), m_offset=np.sinh(u))
+
+
 # ---------------------------------------------------------------- from quantiles
 def ratios_from_qfun(qfun):
     """Every Sec. 3.3 quantity computed by its *definition* from a quantile
@@ -131,3 +141,29 @@ def sample_TS(n, rng, mT, sT, mS, sS):
     u = rng.normal(mS, sS, n)
     delta = delta_from_T(T)
     return dict(T=T, S=np.tanh(u), delta=delta, u=u, eps=delta * u)
+
+
+# ---------------------------------------------------------------- location-scale (Step 8)
+def sample_LS(spec, delta, u, z_m, z_s, s_m, s_s, sigma0):
+    """Sec. 3.6: location-scale draws given shape draws (delta, u) and standard
+    normals (z_m, z_s), so that the two specs can share random numbers.
+
+      'sigma' (LS-sigma):  mu = s_m z_m,          log sigma = log sigma0 + s_s z_s
+      'Q'     (LS-Q):      m  = s_m z_m,          log IQR   = s_s z_s
+
+    Returns dict with mu, sigma, m (median), IQR, all in reference units
+    (reference probit curve: median 0, IQR 1, sigma0 = 1/(2Z)).
+    At probit shape (delta, u) = (1, 0) the two specs give identical draws."""
+    c = conversions(delta, u)
+    if spec == "sigma":
+        mu = s_m * z_m
+        sigma = sigma0 * np.exp(s_s * z_s)
+        m, IQR = mu + sigma * c["m_offset"], sigma * c["IQR_sigma"]
+    elif spec == "Q":
+        m = s_m * z_m
+        IQR = np.exp(s_s * z_s)
+        sigma = IQR / c["IQR_sigma"]
+        mu = m - sigma * c["m_offset"]
+    else:
+        raise ValueError(spec)
+    return dict(mu=mu, sigma=sigma, m=m, IQR=IQR)
