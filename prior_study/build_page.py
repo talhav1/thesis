@@ -1,6 +1,7 @@
 """Build the companion interactive page (Prior_Study_Plan.md Sec. 5.3).
 
-Reads the committed outputs (data/step3|4|6|7|8.json, tables/step2_*.csv, tables/step5_prior_set.csv),
+Reads the committed outputs (data/step3|4|6|7|8.json, tables/step2_*.csv, tables/step5_prior_set.csv,
+explore/e7_*.csv; Step 7 borderline cells replaced by the E6 rerun),
 adds reference values computed by core.py for the page's self-check, and writes
 page/index.html from page/template.html (placeholder /*__DATA__*/).
 
@@ -65,6 +66,18 @@ def main():
     paths = pd.read_csv(HERE / "tables" / "step2_family_paths.csv")
     s5 = pd.read_csv(HERE / "tables" / "step5_prior_set.csv")
     s3, s4, s6, s7, s8 = (load(f"step{k}.json") for k in (3, 4, 6, 7, 8))
+    # E6 (explore/e6_output.txt): rerun of the two borderline Step 7 cells with 5 x 2,000,000 draws
+    # + quadrature. The committed data/step7.json is left as is; the page shows the rerun values.
+    E6 = {("R", "Cloglog"): dict(pct_R95=0.0491, pct_R95_se=0.00007),
+          ("R", "Beta(5,8)"): dict(pct_R05=0.2517, pct_R05_se=0.00014, cls="central 50%")}
+    for c in s7["cells"]:
+        if (c["prior"], c["curve"]) in E6:
+            c.update(E6[(c["prior"], c["curve"])], borderline=False, note="E6 rerun (10M draws + quadrature)")
+    ex = HERE / "explore"
+    e7 = dict(gaps=pd.read_csv(ex / "e7_gaps.csv").round(4).to_dict(orient="records"),
+              matrix=pd.read_csv(ex / "e7_matrix.csv")[["prior", "curve", "supplementary", "cls", "borderline"]].to_dict(orient="records"),
+              rws5=pd.read_csv(ex / "e7_rws_step5.csv").round(4).to_dict(orient="records")[0],
+              rws6=pd.read_csv(ex / "e7_rws_step6.csv").round(4).to_dict(orient="records")[0])
     data = dict(
         provenance=dict(page_build=config.provenance(), step3=s3["provenance"], step4=s4["provenance"],
                         step6=s6["provenance"], step7=s7["provenance"], step8=s8["provenance"]),
@@ -80,6 +93,7 @@ def main():
         step6=dict(table=s6["table"], draws=s6["display_draws"], threshold=s6["threshold"]),
         step7=dict(priors=s7["priors"], curves=s7["curves"], cells=s7["cells"]),
         step8=dict(ls=s8["ls"], table=s8["table"], conversion=s8["conversion"], draws=s8["draws"]),
+        e7=e7,
     )
     js = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     tpl = (HERE / "page" / "template.html").read_text()
