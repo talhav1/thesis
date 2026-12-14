@@ -1,0 +1,84 @@
+E9 — estimation pilot. seed [20261213, 109], M = 300000 particles (215 non-finite dropped), R = 400 per truth × design, n = 30
+
+prior check: prior ESS (of M), prior pct of truth R95, class (50/90/out)
+  A         ESS    42399 | Normal 0.535 (50) Clear 0.992 (out) SAS-heavy 0.883 (90) Lognormal 0.972 (out)
+  R         ESS    71186 | Normal 0.504 (50) Clear 0.973 (out) SAS-heavy 0.822 (90) Lognormal 0.935 (90)
+  R-wide-S  ESS   143180 | Normal 0.506 (50) Clear 0.944 (90) SAS-heavy 0.741 (50) Lognormal 0.881 (90)
+  P-D-P     ESS   194325 | Normal 0.516 (50) Clear 0.846 (90) SAS-heavy 0.696 (50) Lognormal 0.792 (90)
+  P-Dir     ESS    53683 | Normal 0.089 (90) Clear 0.890 (90) SAS-heavy 0.478 (50) Lognormal 0.762 (90)
+  done Normal × Bruceton  (94 s)
+  done Normal × Oracle-tail  (221 s)
+  done Clear × Bruceton  (322 s)
+  done Clear × Oracle-tail  (460 s)
+  done SAS-heavy × Bruceton  (546 s)
+  done SAS-heavy × Oracle-tail  (669 s)
+  done Lognormal × Bruceton  (768 s)
+  done Lognormal × Oracle-tail  (910 s)
+
+--- q0.95: coverage (90%, rank) ± SE, bias ± SE, median width; q0.05 coverage; post/prior 90%-range ratio (R95, log(T-2), atanh S); ESS min/median ---
+[Normal × Bruceton]  true q0.95 = 1.219
+  A         pct 0.535 ( 50) | cov95 0.978±0.007 bias +0.024±0.017 width  1.79 | cov05 0.970 | SDr 0.97 1.00 0.98 | ESS   1570    8080
+  R         pct 0.504 ( 50) | cov95 0.978±0.007 bias +0.046±0.017 width  1.97 | cov05 0.970 | SDr 0.99 0.99 0.98 | ESS   2642   13446
+  R-wide-S  pct 0.506 ( 50) | cov95 0.988±0.006 bias +0.016±0.018 width  2.24 | cov05 0.980 | SDr 0.93 1.00 0.94 | ESS   4819   23394
+  P-D-P     pct 0.516 ( 50) | cov95 0.985±0.006 bias +0.091±0.019 width  3.67 | cov05 0.973 | SDr 0.88 0.97 0.96 | ESS   6905   33482
+  P-Dir     pct 0.089 ( 90) | cov95 0.925±0.013 bias +0.360±0.021 width  2.69 | cov05 0.885 | SDr 0.97 1.00 0.99 | ESS   1939    9796
+[Normal × Oracle-tail]  true q0.95 = 1.219
+  A         pct 0.535 ( 50) | cov95 0.958±0.010 bias +0.021±0.019 width  1.53 | cov05 0.945 | SDr 0.94 0.99 0.97 | ESS   2274    8088
+  R         pct 0.504 ( 50) | cov95 0.958±0.010 bias +0.039±0.020 width  1.65 | cov05 0.943 | SDr 0.94 0.98 0.98 | ESS   3900   13129
+  R-wide-S  pct 0.506 ( 50) | cov95 0.950±0.011 bias +0.003±0.020 width  1.83 | cov05 0.965 | SDr 0.89 0.98 0.91 | ESS   7825   21433
+  P-D-P     pct 0.516 ( 50) | cov95 0.940±0.012 bias +0.079±0.023 width  2.77 | cov05 0.960 | SDr 0.72 0.93 0.95 | ESS   6788   30186
+  P-Dir     pct 0.089 ( 90) | cov95 0.897±0.015 bias +0.287±0.024 width  2.21 | cov05 0.917 | SDr 0.91 0.98 0.99 | ESS   2636    9499
+[Clear × Bruceton]  true q0.95 = 2.192
+  A         pct 0.992 (out) | cov95 0.620±0.024 bias -0.843±0.024 width  1.75 | cov05 0.835 | SDr 1.02 1.00 0.99 | ESS   1297    7411
+  R         pct 0.973 (out) | cov95 0.777±0.021 bias -0.825±0.024 width  1.90 | cov05 0.830 | SDr 0.99 0.99 0.99 | ESS   2173   12579
+  R-wide-S  pct 0.944 ( 90) | cov95 0.820±0.019 bias -0.792±0.026 width  2.21 | cov05 0.868 | SDr 1.02 0.99 0.95 | ESS   4236   19600
+  P-D-P     pct 0.846 ( 90) | cov95 0.868±0.017 bias -0.737±0.028 width  3.62 | cov05 0.840 | SDr 0.88 0.95 0.97 | ESS   6133   30264
+  P-Dir     pct 0.890 ( 90) | cov95 0.900±0.015 bias -0.576±0.027 width  2.43 | cov05 0.943 | SDr 0.99 0.98 0.99 | ESS   1691    8741
+[Clear × Oracle-tail]  true q0.95 = 2.192
+  A         pct 0.992 (out) | cov95 0.760±0.021 bias -0.484±0.031 width  1.91 | cov05 0.745 | SDr 0.99 1.00 0.98 | ESS   2063    7869
+  R         pct 0.973 (out) | cov95 0.800±0.020 bias -0.462±0.032 width  2.07 | cov05 0.723 | SDr 1.01 0.99 0.97 | ESS   3591   12846
+  R-wide-S  pct 0.944 ( 90) | cov95 0.833±0.019 bias -0.449±0.035 width  2.25 | cov05 0.855 | SDr 0.96 0.99 0.90 | ESS   7143   21152
+  P-D-P     pct 0.846 ( 90) | cov95 0.932±0.013 bias -0.311±0.042 width  3.48 | cov05 0.812 | SDr 0.87 0.93 0.94 | ESS   7488   30474
+  P-Dir     pct 0.890 ( 90) | cov95 0.943±0.012 bias -0.249±0.033 width  2.58 | cov05 0.892 | SDr 0.99 0.97 0.98 | ESS   2383    8653
+[SAS-heavy × Bruceton]  true q0.95 = 1.522
+  A         pct 0.883 ( 90) | cov95 0.958±0.010 bias -0.226±0.020 width  1.82 | cov05 0.958 | SDr 0.98 1.00 0.98 | ESS    971    8060
+  R         pct 0.822 ( 90) | cov95 0.960±0.010 bias -0.204±0.021 width  2.00 | cov05 0.968 | SDr 0.99 0.99 0.98 | ESS   1630   13446
+  R-wide-S  pct 0.741 ( 50) | cov95 0.978±0.007 bias -0.233±0.022 width  2.29 | cov05 0.980 | SDr 0.94 1.00 0.94 | ESS   3086   22677
+  P-D-P     pct 0.696 ( 50) | cov95 0.983±0.007 bias -0.147±0.024 width  3.78 | cov05 0.995 | SDr 0.89 0.97 0.96 | ESS   4345   32597
+  P-Dir     pct 0.478 ( 50) | cov95 0.965±0.009 bias +0.116±0.024 width  2.75 | cov05 0.772 | SDr 0.98 1.00 0.99 | ESS   1148    9741
+[SAS-heavy × Oracle-tail]  true q0.95 = 1.522
+  A         pct 0.883 ( 90) | cov95 0.910±0.014 bias -0.122±0.023 width  1.77 | cov05 0.932 | SDr 0.95 0.99 0.97 | ESS   2384    8421
+  R         pct 0.822 ( 90) | cov95 0.943±0.012 bias -0.099±0.024 width  1.91 | cov05 0.938 | SDr 0.97 0.98 0.97 | ESS   4100   13795
+  R-wide-S  pct 0.741 ( 50) | cov95 0.950±0.011 bias -0.134±0.026 width  2.05 | cov05 0.968 | SDr 0.89 0.98 0.89 | ESS   8102   22184
+  P-D-P     pct 0.696 ( 50) | cov95 0.963±0.009 bias -0.021±0.031 width  3.17 | cov05 0.963 | SDr 0.80 0.93 0.93 | ESS   8856   31644
+  P-Dir     pct 0.478 ( 50) | cov95 0.940±0.012 bias +0.184±0.028 width  2.56 | cov05 0.843 | SDr 0.95 0.98 0.98 | ESS   3014    9981
+[Lognormal × Bruceton]  true q0.95 = 1.856
+  A         pct 0.972 (out) | cov95 0.853±0.018 bias -0.517±0.022 width  1.79 | cov05 0.825 | SDr 1.00 1.00 0.98 | ESS   1470    7751
+  R         pct 0.935 ( 90) | cov95 0.865±0.017 bias -0.498±0.023 width  1.94 | cov05 0.825 | SDr 0.99 0.99 0.99 | ESS   2618   13074
+  R-wide-S  pct 0.881 ( 90) | cov95 0.902±0.015 bias -0.485±0.024 width  2.21 | cov05 0.870 | SDr 0.97 0.99 0.94 | ESS   4819   21222
+  P-D-P     pct 0.792 ( 90) | cov95 0.988±0.006 bias -0.421±0.026 width  3.66 | cov05 0.855 | SDr 0.89 0.97 0.97 | ESS   6905   30904
+  P-Dir     pct 0.762 ( 90) | cov95 0.975±0.008 bias -0.224±0.025 width  2.59 | cov05 0.930 | SDr 0.98 0.99 0.99 | ESS   1939    8927
+[Lognormal × Oracle-tail]  true q0.95 = 1.856
+  A         pct 0.972 (out) | cov95 0.830±0.019 bias -0.393±0.027 width  1.71 | cov05 0.855 | SDr 0.97 0.99 0.98 | ESS   1971    7950
+  R         pct 0.935 ( 90) | cov95 0.845±0.018 bias -0.375±0.027 width  1.83 | cov05 0.840 | SDr 0.96 0.98 0.98 | ESS   3281   13155
+  R-wide-S  pct 0.881 ( 90) | cov95 0.870±0.017 bias -0.376±0.029 width  2.02 | cov05 0.900 | SDr 0.93 0.98 0.92 | ESS   6626   21625
+  P-D-P     pct 0.792 ( 90) | cov95 0.932±0.013 bias -0.288±0.034 width  2.86 | cov05 0.880 | SDr 0.75 0.93 0.95 | ESS   6865   30449
+  P-Dir     pct 0.762 ( 90) | cov95 0.948±0.011 bias -0.158±0.029 width  2.35 | cov05 0.900 | SDr 0.94 0.97 0.98 | ESS   1933    9025
+
+--- paired q0.95 coverage differences (R-wide-S − R, R − A), ± SE ---
+  Normal    Bruceton     R-wide-S − R +0.010 ± 0.006   R − A +0.000 ± 0.000
+  Normal    Oracle-tail  R-wide-S − R -0.007 ± 0.007   R − A +0.000 ± 0.005
+  Clear     Bruceton     R-wide-S − R +0.043 ± 0.010   R − A +0.158 ± 0.018
+  Clear     Oracle-tail  R-wide-S − R +0.033 ± 0.012   R − A +0.040 ± 0.010
+  SAS-heavy Bruceton     R-wide-S − R +0.018 ± 0.007   R − A +0.003 ± 0.004
+  SAS-heavy Oracle-tail  R-wide-S − R +0.007 ± 0.007   R − A +0.033 ± 0.009
+  Lognormal Bruceton     R-wide-S − R +0.037 ± 0.011   R − A +0.013 ± 0.006
+  Lognormal Oracle-tail  R-wide-S − R +0.025 ± 0.008   R − A +0.015 ± 0.006
+
+--- Step 7 class of the truth vs q0.95 coverage (all cells) ---
+   50: n cells 14, coverage mean 0.965, min 0.940, max 0.988
+   90: n cells 20, coverage mean 0.911, min 0.820, max 0.988
+  out: n cells  6, coverage mean 0.773, min 0.620, max 0.853
+  Spearman ρ(|prior pct − 0.5|, coverage) = -0.84 (p = 7.99e-12, 40 cells)
+
+commit 3166f51 (dirty: script not yet committed), runtime 911 s

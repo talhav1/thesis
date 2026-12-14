@@ -78,6 +78,9 @@ def main():
               matrix=pd.read_csv(ex / "e7_matrix.csv")[["prior", "curve", "supplementary", "cls", "borderline"]].to_dict(orient="records"),
               rws5=pd.read_csv(ex / "e7_rws_step5.csv").round(4).to_dict(orient="records")[0],
               rws6=pd.read_csv(ex / "e7_rws_step6.csv").round(4).to_dict(orient="records")[0])
+    # E9 (explore/e9_summary.csv): estimation pilot — q0.95 coverage vs the Step 7 class of the truth
+    e9 = pd.read_csv(ex / "e9_summary.csv")[["truth", "design", "prior", "prior_pct_R95", "step7_class",
+                                            "cov_q95", "se_cov_q95", "bias_q95", "width_q95"]].round(4).to_dict(orient="records")
     data = dict(
         provenance=dict(page_build=config.provenance(), step3=s3["provenance"], step4=s4["provenance"],
                         step6=s6["provenance"], step7=s7["provenance"], step8=s8["provenance"]),
@@ -94,6 +97,7 @@ def main():
         step7=dict(priors=s7["priors"], curves=s7["curves"], cells=s7["cells"]),
         step8=dict(ls=s8["ls"], table=s8["table"], conversion=s8["conversion"], draws=s8["draws"]),
         e7=e7,
+        e9=e9,
     )
     js = json.dumps(data, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     tpl = (HERE / "page" / "template.html").read_text()

@@ -1,0 +1,5 @@
+A         coverage particle set 1 0.620, set 2 0.620; max |Δ rank| 0.011, median |Δ posterior median q95| 0.0067
+R         coverage particle set 1 0.777, set 2 0.782; max |Δ rank| 0.009, median |Δ posterior median q95| 0.0048
+R-wide-S  coverage particle set 1 0.820, set 2 0.820; max |Δ rank| 0.011, median |Δ posterior median q95| 0.0038
+P-D-P     coverage particle set 1 0.868, set 2 0.885; max |Δ rank| 0.009, median |Δ posterior median q95| 0.0039
+P-Dir     coverage particle set 1 0.900, set 2 0.900; max |Δ rank| 0.011, median |Δ posterior median q95| 0.0047

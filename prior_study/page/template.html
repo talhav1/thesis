@@ -340,8 +340,8 @@ tab('rq8','RQ8 Location–scale','A prior on (μ, σ) couples scale to shape; a 
   <h3 style="margin-top:14px">What σ means for each catalog curve</h3><table><tr><th>Curve</th><th>IQR/σ</th><th>σ ÷ IQR/(2z)</th><th>(m − μ)/IQR</th></tr>${S8.conversion.map(c=>`<tr><td><span style="color:${COL[c.curve]}">●</span> ${esc(c.curve)}</td><td>${f(c.IQR_sigma,2)}</td><td>${f(c.sigma_over_probit_eq,2)}</td><td>${f(c.m_offset_IQR,2)}</td></tr>`).join('')}</table><p class="note">Anchor-matched SAS. σ ÷ IQR/(2z) &lt; 1: the curve's SAS σ is below its probit-equivalent scale. Draws computed in this page from data/step8.json (shared shape draws and normals).</p>`},
  st=>`${['LS-σ','LS-Q'].map(l=>`<button type="button" data-ls="${l}" class="${l===st.ls?'on':''}">${l}</button>`).join('')}<label>Shape prior <select id="sh8">${['R','P-D-P'].map(p=>`<option${p===st.sh?' selected':''}>${p}</option>`).join('')}</select></label>`);
 
-/* Findings after Step 8 (exploratory checks E1–E7) */
-const E7=DATA.e7,CLS={'central 50%':'50%','central 90%':'90%','outside':'out'};
+/* Findings after Step 8 (exploratory checks E1–E9) */
+const E7=DATA.e7,CLS={'central 50%':'50%','central 90%':'90%','outside':'out'},CLS_SHORT={'50':'50%','90':'90%','out':'out'};
 tab('findings','Findings','Skew, not tail weight, is what the reference prior misses',
  'Exploratory checks after Step 8 (prior only). Widening only R’s skew width (R-wide-S) contains every non-normal catalog curve at 2.3% extreme draws; the two tails are nearly separate quantities; SAS represents the 5% and 95% quantiles almost exactly but not the 1% and 99%.',
  {},
@@ -353,16 +353,19 @@ tab('findings','Findings','Skew, not tail weight, is what the reference prior mi
   fig.innerHTML=`<h3>Supplementary curves under each prior (Step 7 classes)</h3><table><tr><th>Prior</th>${sup.map(c=>`<th>${esc(c)}</th>`).join('')}<th>main 7 outside</th></tr>${pri.map(p=>`<tr class="${p==='R-wide-S'?'sel':''}"><td>${p}</td>${sup.map(c=>{const r=cellOf(p,c);return`<td style="font-weight:${r.cls==='outside'?700:400}">${lab(r)}</td>`}).join('')}<td>${nOut(p)}</td></tr>`).join('')}</table>
   <p class="note">* could flip within ±2 MC SE. Rows reuse the Step 7 draws; R-wide-S = R with the S sd × 2.5. Main-catalog counts use the E6 rerun for R × Beta(5,8).</p>
   <h3 style="margin-top:18px">SAS representability in both tails (anchor-matched SAS − truth, IQR units)</h3><table><tr><th>Curve</th><th>T</th><th>S</th><th>q₀.₉₅</th><th>q₀.₉₉</th><th>q₀.₀₅</th><th>q₀.₀₁</th></tr>${E7.gaps.map(g=>`<tr><td>${esc(g.curve)}</td><td>${f(g.T,2)}</td><td>${f(g.S,2)}</td><td>${f(g.gap95)}</td><td>${f(g.gap99,2)}</td><td>${f(g.gap05)}</td><td>${f(g.gap01,2)}</td></tr>`).join('')}</table>
-  <p class="note">Upper tail: negative = SAS tail too short. Lower tail: positive = SAS tail too short. From explore/e7_gaps.csv.</p>`;
+  <p class="note">Upper tail: negative = SAS tail too short. Lower tail: positive = SAS tail too short. From explore/e7_gaps.csv.</p>
+  <h3 style="margin-top:18px">Estimation pilot (E9): q₀.₉₅ coverage of the 90% interval, n = 30</h3>${['Bruceton','Oracle-tail'].map(d=>{const rows=DATA.e9.filter(r=>r.design===d),tr=[...new Set(rows.map(r=>r.truth))],pr=[...new Set(rows.map(r=>r.prior))];return`<p style="margin:8px 0 2px"><b>${d}</b></p><table><tr><th>Prior</th>${tr.map(t=>`<th>${esc(t)}</th>`).join('')}</tr>${pr.map(p=>`<tr class="${p==='R-wide-S'?'sel':''}"><td>${p}</td>${tr.map(t=>{const r=rows.find(x=>x.truth===t&&x.prior===p);return`<td style="font-weight:${r.cov_q95<0.85?700:400}" title="prior pct ${f(r.prior_pct_R95,3)}, bias ${f(r.bias_q95,2)}, width ${f(r.width_q95,2)}">${f(r.cov_q95,2)} <span class="note">(${CLS_SHORT[r.step7_class]})</span></td>`}).join('')}</tr>`).join('')}</table>`}).join('')}
+  <p class="note">Rank-statistic coverage, 400 datasets per cell (SE ≤ 0.024); in brackets the class of the truth's R₉₅ under that prior (upper tail only, since q₀.₉₅ is the estimand; Step 7 uses the more extreme of R₉₅ and R₀₅, so e.g. R × Lognormal is "out" there). Bold: below 0.85. Shape is not updated by the data (posterior/prior 90% range of log(T − 2) 0.93–1.00), so coverage follows how far into the prior's tail the truth sits. From explore/e9_summary.csv.</p>`;
   side.innerHTML=`<h3>R-wide-S</h3><p>${esc(r5.interpretation)}</p><table><tr><td>S, 90%</td><td>${f(r5.S_q05,2)} to ${f(r5.S_q95,2)}</td></tr><tr><td>Extreme share</td><td>${f(100*r6.share_extreme,1)}% (R 0.9%, P-D-P 13.5%)</td></tr><tr><td>&gt; 5% mass beyond ±6 IQR</td><td>${f(100*r6.mass6_gt5,1)}% (P-D-P 5.7%)</td></tr></table>
   <h3 style="margin-top:14px">Other findings</h3><table>
   <tr><td>E1</td><td style="text-align:left">Widening both sds ×1.75 contains the catalog at 10.2% extreme draws; widening only S ×2.5 at 2.4%.</td></tr>
   <tr><td>E2</td><td style="text-align:left">Standard families sit at T ≈ 2.3–2.7 but |S| up to 0.6–0.9; no common T–|S| direction.</td></tr>
   <tr><td>E3</td><td style="text-align:left">Given exact quantiles at 0.10–0.90, SAS extrapolation errs ≤ 0.07 IQR at q₀.₉₅, 0.1–1.6 at q₀.₉₉.</td></tr>
-  <tr><td>E4</td><td style="text-align:left">"Centred at probit" in (log δ, ε) shifts the R₉₅ median inward, in (T, H) outward; only (T, S) stays centred. R ≈ old prior A on the tail.</td></tr>
+  <tr><td>E4</td><td style="text-align:left">"Centred at probit" in (log δ, ε) shifts the R₉₅ median inward, in (T, H) outward; only (T, S) stays centred. R ≈ old prior A on the prior tail (E9: in estimation R still covers the Clear truth better than A, 0.78 vs 0.62 under Bruceton).</td></tr>
   <tr><td>E5</td><td style="text-align:left">q₀.₉₀ carries 97% of the prior variance of R₉₅ (q₀.₈₀ 74%); R₉₅ pinned at probit leaves R₀₅ anywhere in 0.94–1.75.</td></tr>
   <tr><td>E6</td><td style="text-align:left">R × cloglog outside (confirmed); R × Beta(5,8) central 50%.</td></tr>
-  <tr><td>Felix</td><td style="text-align:left">"σ prior below the truth" holds only for the wide lognormal (τ = 0.9); at τ = 0.6 centred is best.</td></tr></table>
+  <tr><td>E8</td><td style="text-align:left">Felix replicated (probit, Bruceton n = 25): "σ prior below the truth" wins on MSE at τ = 0.9 and ties at τ = 0.6, by shrinking variance, at the cost of coverage (x₀.₉₉: 0.83–0.85 vs 0.94–0.96 centred).</td></tr>
+  <tr><td>E9</td><td style="text-align:left">Step 7 class predicts q₀.₉₅ coverage (ρ = −0.84, 40 cells): "out" 0.62–0.85, "90%" 0.82–0.99, "50%" 0.94–0.99. R-wide-S beats R by 0.03–0.04 on skewed truths but still under-covers Clear (0.82).</td></tr></table>
   <p class="note">Details: results note and claude/Prior_Study_Exploration_E4_E5.md.</p>`},
  st=>'');
 
